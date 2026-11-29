@@ -162,7 +162,6 @@ footer a{color:var(--mu);cursor:pointer}
 #pdf .dir{color:#5b6a76;font-size:10.5px}
 #pdf .na{color:#8a96a0;font-style:italic}
 #pdf td.fn{font-style:italic;color:#3d5666;text-align:center}
-#pdf .pie{margin:6px 0 0;text-align:center;color:#6b7a82;font-size:9.5px}
 #lreg label{display:flex;gap:8px;align-items:flex-start;padding:7px 2px;cursor:pointer}
 #lreg label input{flex:none;width:22px;height:22px;margin-top:1px}
 #lreg .rf{border-top:1px solid var(--bd);padding:6px 0}
@@ -918,7 +917,7 @@ function vistaPrevia(){
   const hs=W.some(x=>!esFin(x.k)),he=W.some(x=>esFin(x.k));
   const C=[{t:'Punto de encuentro',f:'punto'},{t:he?(hs?'Capitán / Grupo':'Grupo'):'Capitán',f:'capitan'},{t:'Territorio',f:'territorios'}].filter(c=>c.f=='capitan'||W.some(x=>x.r[c.f]));
   const cel=(c,r)=>c.f=='territorios'?parseT(r.territorios).map(([n,l])=>`<span class="tc">${nt(n)}${l?` <i>· Manzanas ${l.split('').join(', ')}</i>`:''}</span>`).join('')
-    :c.f=='punto'?(()=>{const p=PUN.find(x=>x.nombre==r.punto);return esc(r.punto)+(p&&p.direccion?`<br><span class="dir">${esc(p.direccion)}</span>`:'')})():(()=>{const v=esFin(r.fecha)?grTxt(r.capitan):String(r.capitan||'').trim();return v?`<b>${esc(v)}</b>`:'<span class="na">No asignado</span>'})();
+    :c.f=='punto'?(()=>{const p=PUN.find(x=>x.nombre==r.punto);return `<b>${esc(r.punto)}</b>`+(p&&p.direccion?`<br><span class="dir">${esc(p.direccion)}</span>`:'')})():(()=>{const v=esFin(r.fecha)?grTxt(r.capitan):String(r.capitan||'').trim();return v?`<b>${esc(v)}</b>`:'<span class="na">No asignado</span>'})();
   const G={};F.forEach(x=>(G[x.k]??=[]).push(x));
   let b='';
   Object.keys(G).sort().forEach((k,di)=>G[k].forEach((x,j)=>{
@@ -927,7 +926,7 @@ function vistaPrevia(){
       :`<tr class="${cl}">${j==0?`<td class="f" rowspan="${G[k].length}">${fc(k)}</td>`:''}<td><span class="hr">${hh(x.t)}</span></td>${C.map(c=>`<td>${cel(c,x.r)}</td>`).join('')}</tr>`;
   }));
   const ks=Object.keys(G).sort();
-  $('#pdf').innerHTML=`<div class="ph"><h1>PROGRAMA DE PREDICACIÓN</h1><h2>CONGREGACIÓN COLLICO</h2><div class="rg">${ks.length>1?fc(ks[0])+' al '+fc(ks[ks.length-1]):fc(ks[0])}</div></div><table><thead><tr><th>Fecha</th><th>Horario</th>${C.map(c=>`<th>${c.t}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table><p class="pie">Generado el ${fechaLarga(f2(hoy))}</p>`;
+  $('#pdf').innerHTML=`<div class="ph"><h1>PROGRAMA DE PREDICACIÓN</h1><h2>CONGREGACIÓN COLLICO</h2><div class="rg">${ks.length>1?fc(ks[0])+' al '+fc(ks[ks.length-1]):fc(ks[0])}</div></div><table><thead><tr><th>Fecha</th><th>Horario</th>${C.map(c=>`<th>${c.t}</th>`).join('')}</tr></thead><tbody>${b}</tbody></table>`;
   $('#dv').showModal();
 }
 function exportarPdf(){const w=$('#pdfw');$('#dv').close();$d.body.appendChild(w);$d.body.classList.add('imp');print()}
