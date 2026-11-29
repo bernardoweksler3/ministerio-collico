@@ -291,7 +291,7 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
 
 <section id="prog" hidden>
   <h1>Programa</h1>
-  <p class="mu noimp">Se muestra el día de mañana. Usa los botones para agregar días antes o después. Completa cada horario y pulsa <b>Guardar día</b>; cuando el día esté completo se pondrá verde. Sábado y domingo: agrega los horarios y elige los grupos.</p>
+  <p class="mu noimp">Se muestra el día de mañana. Usa los botones para agregar días antes o después. Completa cada horario y pulsa <b>Guardar día</b>; cuando el día esté completo se pondrá verde. Con <b>✎</b> cambias la hora de un horario, con <b>＋ Agregar horario</b> sumas otro y con <b>✕</b> lo quitas. Sábado y domingo: elige los grupos de cada horario.</p>
   <p class="noimp"><button class="s" id="zant" onclick="masDia(-1)">＋ Agregar día anterior</button></p>
     <div id="dias"></div>
   <p class="noimp"><button class="s" id="zsig" onclick="masDia(1)">＋ Agregar día siguiente</button></p>
@@ -373,7 +373,7 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
 // Pega aquí la URL que te da Google Apps Script (termina en /exec)
 const URL_SCRIPT='https://script.google.com/macros/s/AKfycbxKG0CiXUpi4Pf8P-xekS8EcF7y40ox37zahZQQ8MVr_cdHOJ4A9b8j-0TmF_4l9qQZ/exec';
 
-const $=s=>$d.querySelector(s),$d=document, SEM=['10:00','18:00','19:00'], FIN=['10:00','10:30','11:00'], JUE=['10:00'], MD=['🚪 Casa en casa','💻 Por Zoom'];
+const $=s=>$d.querySelector(s),$d=document, SEM=['10:00','18:00','19:00'], FIN=['10:00','10:30','11:00'],HORAS=Array.from({length:32},(_,i)=>String(6+(i>>1)).padStart(2,'0')+(i%2?':30':':00')),ZMAX=21, JUE=['10:00'], MD=['🚪 Casa en casa','💻 Por Zoom'];
 const CAMPOS={Puntos:[['nombre','Nombre'],['direccion','Dirección']],
   Territorios:[['numero','Número'],['zona','Nombre'],['asignado','Asignado a'],['nota','Nota']]};
 const leerSes=()=>{try{const o=JSON.parse(localStorage.ses||'null');if(o&&o.e>Date.now())return o;localStorage.removeItem('ses')}catch(e){}return null};
@@ -728,36 +728,57 @@ async function prog(){
   const opcCap=(k,t,v)=>{const of=[...(OFR[k+'|'+t]||[])].filter(n=>na.includes(n)).sort(),otros=na.filter(n=>!of.includes(n)),o=x=>`<option${x==v?' selected':''}>${esc(x)}</option>`;
     return `<select aria-label="Capitán"><option value="">Capitán</option>${of.length?`<optgroup label="Se ofrecieron">${of.map(o).join('')}</optgroup>`:''}${otros.length?`<optgroup label="${of.length?'Otros':'Todos'}">${otros.map(o).join('')}</optgroup>`:''}${v&&!na.includes(v)?o(v):''}</select>`};
   FILA=(k,r)=>`<div class="tn wr" data-k="${k}" data-t="${esc(hh(r.turno||'10:00'))}" data-ter="${esc(r.territorios)}" data-nota="${esc(r.nota)}"><select class="ho" aria-label="Horario">${(FIN.includes(hh(r.turno))||!r.turno?FIN:[...FIN,hh(r.turno)]).map(x=>`<option${x==hh(r.turno||'10:00')?' selected':''}>${x}</option>`).join('')}</select>${opcPunto(r.punto)}<div class="gr">${grHtml(r.capitan)}</div><button class="s" onclick="abrirT(this)">${esc(terrTxt(r.territorios))}</button><button class="s x" onclick="quitarFila(this)" aria-label="Quitar horario">✕</button></div>`;
+  const horaSel=t=>`<select class="ho" aria-label="Horario">${(HORAS.includes(t)?HORAS:[...HORAS,t].sort()).map(x=>`<option${x==t?' selected':''}>${x}</option>`).join('')}</select>`;
+  HSEL=horaSel;
+  FILASEM=(k,t,r,ex,sl)=>`<div class="tn" data-k="${k}" data-t="${esc(t)}" data-o="${esc(r.turno||'')}" data-s="${sl||''}" data-ter="${esc(r.territorios)}" data-nota="${esc(r.nota)}">${ex?horaSel(t):`<b class="hr">${t}</b><button class="s ed" onclick="editHora(this)" aria-label="Editar horario" title="Editar horario">✎</button>`}${opcPunto(r.punto)}${opcCap(k,t,r.capitan)}<button class="s" onclick="abrirT(this)">${esc(terrTxt(r.territorios))}</button><button class="s x" onclick="quitarHora(this)" aria-label="Quitar horario" title="Quitar horario">✕</button></div>`;
   DIA=z=>{let h='';
     const k=f2(new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+z));
     if(esFin(k)){
       const R=PRG.filter(x=>x.fecha==k&&(x.capitan||x.punto||x.territorios)).sort((a,b)=>a.turno.localeCompare(b.turno));
       return `<div class="dia fin" data-k="${k}"><h3>${fechaLarga(k)}</h3><div class="tn"><span class="mu">Arreglo por Grupo de Servicio: agrega los horarios y elige los grupos.</span></div>${(R.length?R:[{}]).map(r=>FILA(k,r)).join('')}<div class="tn gd"><button onclick="guardarDia(this)">Guardar día</button><button class="s" onclick="masFila(this)">＋ Agregar horario</button><button class="pel" onclick="eliminarDia(this)">Eliminar día</button></div></div>`}
-    h+=`<div class="dia" data-k="${k}"><h3>${fechaLarga(k)}</h3>`;
-    for(const t of turnos(k)){
-      const r=PRG.find(x=>x.fecha==k&&x.turno==t)||{};
-      h+=`<div class="tn" data-k="${k}" data-t="${t}" data-ter="${esc(r.territorios)}" data-nota="${esc(r.nota)}"><b>${t}</b>${opcPunto(r.punto)}${opcCap(k,t,r.capitan)}<button class="s" onclick="abrirT(this)">${esc(terrTxt(r.territorios))}</button></div>`}
-    h+='<div class="tn gd"><button onclick="guardarDia(this)">Guardar día</button><button class="pel" onclick="eliminarDia(this)">Eliminar día</button></div></div>';
+    const R=PRG.filter(x=>x.fecha==k),std=turnos(k),tomb=new Set(R.filter(x=>x.nota=='__q'&&!(x.capitan||x.punto||x.territorios)).map(x=>x.turno)),L=[];
+    std.forEach(t=>{if(!tomb.has(t))L.push({o:t,h:FILASEM(k,t,R.find(x=>x.turno==t)||{},false,t)})});
+    R.filter(x=>(x.capitan||x.punto||x.territorios)&&!std.includes(x.turno)).forEach(x=>L.push({o:x.turno,h:FILASEM(k,hh(x.turno),x,true,'')}));
+    L.sort((a,b)=>hh(a.o).localeCompare(hh(b.o))||a.o.localeCompare(b.o));
+    h+=`<div class="dia" data-k="${k}"><h3>${fechaLarga(k)}</h3>${L.map(x=>x.h).join('')}`;
+    h+='<div class="tn gd"><button onclick="guardarDia(this)">Guardar día</button><button class="s" onclick="masHorario(this)">＋ Agregar horario</button><button class="pel" onclick="eliminarDia(this)">Eliminar día</button></div></div>';
     return h};
-  for(let z=-1;z<=10;z++){const k=f2(new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+z));if(P.some(x=>x.fecha==k&&(x.capitan||x.punto||x.territorios)))VIS.add(z)}
+  for(let z=-1;z<=ZMAX;z++){const k=f2(new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+z));if(P.some(x=>x.fecha==k&&(x.capitan||x.punto||x.territorios)))VIS.add(z)}
   [...VIS].sort((a,b)=>a-b).forEach(z=>h+=DIA(z));
   if(!VIS.size)h='<p class="mu">No hay días a la vista. Usa los botones para agregar el día que necesites.</p>';
   box.innerHTML=h;marcar();tarde();zbot();
 }
-let DIA=null,FILA=null;const VIS=new Set([1]);
+let DIA=null,FILA=null,FILASEM=null,HSEL=null;const VIS=new Set([1]);
 const hh=t=>String(t||'').split('~')[0];
 const GRUPOS=['Grupo 1','Grupo 2','Grupo 3','Grupo 4','Grupo 5','Grupo General'];
 const grHtml=v=>{const s=String(v||'').split(',').map(x=>x.trim());return GRUPOS.map(g=>`<label><input type="checkbox" value="${g}"${s.includes(g)?' checked':''}>${g}</label>`).join('')};
 const grTxt=v=>{const L=String(v||'').split(',').map(x=>x.trim()).filter(Boolean);if(!L.length)return '';const n=L.filter(x=>/^Grupo \d$/.test(x)).map(x=>x.slice(6));return L.includes('Grupo General')&&!n.length?'Grupo General':n.length==L.length?(n.length>1?'Grupos ':'Grupo ')+n.join(', '):L.join(', ')};
 function masFila(b){const d=b.closest('.dia');b.closest('.tn').insertAdjacentHTML('beforebegin',FILA(d.dataset.k,{}));sucio(b)}
+const zDe=k=>Math.round((new Date(k+'T12:00')-new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate(),12))/864e5);
+function masHorario(b){
+  const d=b.closest('.dia'),k=d.dataset.k,us=[...d.querySelectorAll('.tn[data-t]')].map(e=>e.dataset.t),t=['17:00','12:00','16:00','20:00',...HORAS].find(x=>!us.includes(x))||'10:00';
+  b.closest('.tn').insertAdjacentHTML('beforebegin',FILASEM(k,t,{},true,''));sucio(b);
+  const r=b.closest('.tn').previousElementSibling.querySelector('select.ho');if(r)r.focus();
+}
+function editHora(b){
+  const r=b.closest('.tn'),w=$d.createElement('div');w.innerHTML=HSEL(r.dataset.t);
+  const e=r.querySelector('b.hr');e.replaceWith(w.firstChild);b.remove();r.querySelector('select.ho').focus();
+}
+function quitarHora(b){
+  const r=b.closest('.tn'),d=r.closest('.dia'),sp=r.querySelector('select[aria-label="Punto de encuentro"]'),sc=r.querySelector('select[aria-label="Capitán"]');
+  const tiene=r.dataset.o||(sp&&sp.value)||(sc&&sc.value)||r.dataset.ter;
+  if(tiene&&!confirm('¿Quitar el horario de las '+r.dataset.t+'? Se borra al guardar el día.'))return;
+  if(r.dataset.s)(d._q??=[]).push(r.dataset.s);
+  sucio(r);r.remove();
+}
 function quitarFila(b){const r=b.closest('.tn'),d=r.closest('.dia');sucio(r);r.remove()}
-function zbot(){$('#zant').disabled=VIS.size>0&&Math.min(...VIS)<=-1;$('#zsig').disabled=VIS.size>0&&Math.max(...VIS)>=10}
+function zbot(){$('#zant').disabled=VIS.size>0&&Math.min(...VIS)<=-1;$('#zsig').disabled=VIS.size>0&&Math.max(...VIS)>=ZMAX}
 function masDia(s){
   if(!DIA)return;
   const box=$('#dias');let z;
   if(!VIS.size)z=1;
   else if(s<0){z=Math.min(...VIS)-1;if(z<-1)return}
-  else{z=Math.max(...VIS)+1;if(z>10)return}
+  else{z=Math.max(...VIS)+1;if(z>ZMAX)return}
   if(!VIS.size)box.innerHTML='';
   VIS.add(z);
   box.insertAdjacentHTML(s<0&&VIS.size>1?'afterbegin':'beforeend',DIA(z));
@@ -765,7 +786,11 @@ function masDia(s){
   marcar();tarde();zbot();
 }
 const comp=(k,t)=>{const r=PRG.find(x=>x.fecha==k&&x.turno==t);return !!(r&&r.punto&&r.capitan&&r.territorios)};
-const listo=k=>esFin(k)?PRG.some(x=>x.fecha==k&&x.punto&&x.capitan):comp(k,'10:00')&&(turnos(k)===JUE||comp(k,'18:00')||comp(k,'19:00'));
+const listo=k=>{
+  if(esFin(k))return PRG.some(x=>x.fecha==k&&x.punto&&x.capitan);
+  const R=PRG.filter(x=>x.fecha==k&&(x.punto||x.capitan||x.territorios));
+  if(R.some(x=>!turnos(k).includes(x.turno)))return R.every(x=>x.punto&&x.capitan&&x.territorios);
+  return comp(k,'10:00')&&(turnos(k)===JUE||comp(k,'18:00')||comp(k,'19:00'))};
 function marcar(){
   $d.querySelectorAll('#dias .dia').forEach(d=>{d.classList.toggle('ok',listo(d.dataset.k));if(!esFin(d.dataset.k))d.querySelectorAll('.tn[data-t]').forEach(r=>r.classList.toggle('ok',comp(r.dataset.k,r.dataset.t)))});
 }
@@ -784,28 +809,37 @@ $('#dias').addEventListener('change',e=>{
   const row=e.target.closest('.tn[data-t]');
   if(row&&e.target.tagName=='SELECT'&&e.target.getAttribute('aria-label')=='Capitán'&&e.target.value&&(row.dataset.t=='18:00'||row.dataset.t=='19:00')){
     const o=row.closest('.dia').querySelector(`.tn[data-t="${row.dataset.t=='18:00'?'19:00':'18:00'}"]`);
-    if(o&&!o.hidden&&o.querySelectorAll('select')[1].value){e.target.value='';toast('Ya hay capitán a las '+o.dataset.t+'. Por la tarde solo se elige uno.',1)}
+    if(o&&!o.hidden&&o.querySelector('select[aria-label="Capitán"]').value){e.target.value='';toast('Ya hay capitán a las '+o.dataset.t+'. Por la tarde solo se elige uno.',1)}
   }
 });
 async function guardarDia(b){
-  const d=b.closest('.dia'),k=d.dataset.k,filas=[];
+  const d=b.closest('.dia'),k=d.dataset.k;
   if(esFin(k))return guardarFin(b,d,k);
-  d.querySelectorAll('.tn[data-t]').forEach(e=>{
-    if(e.hidden)return;const s=e.querySelectorAll('select'),t=e.dataset.t;
-    const f={fecha:k,turno:t,punto:s[0].value=='__otro'?e.querySelector('input.po').value.trim():s[0].value,capitan:s[1].value,territorios:e.dataset.ter||'',nota:e.dataset.nota||''};
-    if(PRG.some(x=>x.fecha==k&&x.turno==t)||f.punto||f.capitan||f.territorios)filas.push(f);
-  });
+  const std=turnos(k),filas=[],keep=new Set(),cuenta={},mov=new Set(d._q||[]);
+  for(const e of d.querySelectorAll('.tn[data-t]')){
+    if(e.hidden){if(e.dataset.o)keep.add(e.dataset.o);continue}
+    const sp=e.querySelector('select[aria-label="Punto de encuentro"]'),sc=e.querySelector('select[aria-label="Capitán"]'),t=e.dataset.t;
+    const f={fecha:k,punto:sp.value=='__otro'?e.querySelector('input.po').value.trim():sp.value,capitan:sc.value,territorios:e.dataset.ter||'',nota:e.dataset.nota||''};
+    if(!(e.dataset.o||f.punto||f.capitan||f.territorios))continue;
+    if(e.dataset.s&&e.dataset.s!=t)mov.add(e.dataset.s);
+    cuenta[t]=(cuenta[t]||0)+1;f.turno=cuenta[t]>1?t+'~'+cuenta[t]:t;filas.push(f);
+  }
   if(filas.some(f=>f.turno=='18:00'&&f.capitan)&&filas.some(f=>f.turno=='19:00'&&f.capitan))return toast('Por la tarde solo puede haber un capitán: elige 18:00 o 19:00.',1);
-  if(!filas.length)return toast('No hay nada que guardar en este día.');
+  const nuevas=new Set(filas.map(f=>f.turno)),
+    tombs=[...mov].filter(x=>std.includes(x)&&!nuevas.has(x)&&!keep.has(x)).map(x=>({fecha:k,turno:x,punto:'',capitan:'',territorios:'',nota:'__q'})),
+    ts=new Set(tombs.map(x=>x.turno)),
+    clears=PRG.filter(x=>x.fecha==k&&(x.capitan||x.punto||x.territorios)&&!nuevas.has(x.turno)&&!keep.has(x.turno)&&!ts.has(x.turno)).map(x=>({fecha:k,turno:x.turno,punto:'',capitan:'',territorios:'',nota:''})),
+    env=[...filas,...tombs,...clears];
+  if(!env.length)return toast('No hay nada que guardar en este día.');
   b.disabled=true;
-  try{const r=await llamar('guardarLote',{hoja:'Programa',filas});
-    if(r.ok){filas.forEach(f=>{const i=PRG.findIndex(x=>x.fecha==k&&x.turno==f.turno);i<0?PRG.push(f):PRG[i]=f});d.classList.remove('sucio');b.textContent='Guardar día';marcar();tarde();toast('✓ Día guardado')}
+  try{const r=await llamar('guardarLote',{hoja:'Programa',filas:env});
+    if(r.ok){PRG=PRG.filter(x=>x.fecha!=k||keep.has(x.turno)||(x.nota=='__q'&&!(x.capitan||x.punto||x.territorios)&&!nuevas.has(x.turno)&&!ts.has(x.turno))).concat(filas,tombs);d._q=[];d.outerHTML=DIA(zDe(k));marcar();tarde();toast('✓ Día guardado');return}
     else if(r.error!='ocupado')toast('No se pudo guardar. Intenta de nuevo.',1);
   }catch(x){toast('No se pudo guardar. Revisa tu internet.',1)}
   b.disabled=false;
 }
 async function eliminarDia(b){
-  const d=b.closest('.dia'),k=d.dataset.k,guard=PRG.filter(x=>x.fecha==k&&(x.capitan||x.punto||x.territorios));
+  const d=b.closest('.dia'),k=d.dataset.k,guard=PRG.filter(x=>x.fecha==k&&(x.capitan||x.punto||x.territorios||x.nota=='__q'));
   if(!confirm('¿Eliminar todo lo del '+fechaLarga(k)+'?'+(guard.length?'\n\nSe borrarán los datos guardados de ese día.':'')))return;
   if(guard.length){
     b.disabled=true;
@@ -876,13 +910,14 @@ function dtok(){
 }
 function vistaPrevia(){
   const nt=n=>{const t=TER.find(x=>String(x.numero)==n);return `<b>${esc(n)}</b> ${t?esc(lim(t.zona)):''}`};
+  const sin=$d.querySelectorAll('#dias .dia.sucio').length;
+  if(sin&&!confirm('Hay '+sin+(sin>1?' días':' día')+' con cambios sin guardar. La vista previa solo muestra lo que ya está guardado.\n\n¿Ver la vista previa igual?'))return;
   const F=[];
-  for(let d=0;d<=10;d++){
-    const k=f2(new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+d));
+  [...VIS].sort((a,b)=>a-b).forEach(z=>{
+    const k=f2(new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+z));
     const R=PRG.filter(x=>x.fecha==k&&(x.capitan||x.punto||x.territorios)).sort((a,b)=>a.turno.localeCompare(b.turno));
-    if(esFin(k)){if(R.length)R.forEach(r=>F.push({k,t:r.turno,r}));else F.push({k,fin:true});continue}
-    turnos(k).forEach(t=>{const r=R.find(x=>x.turno==t);if(r)F.push({k,t,r})});
-  }
+    if(R.length)R.forEach(r=>F.push({k,t:r.turno,r}));else if(esFin(k))F.push({k,fin:true});
+  });
   const W=F.filter(x=>!x.fin);
   if(!W.length)return alert('Todavía no hay datos en el programa para mostrar.');
   const fc=k=>{const d=new Date(k+'T12:00');return `${DS[d.getDay()]} ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`};
