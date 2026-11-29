@@ -160,6 +160,7 @@ footer a{color:var(--mu);cursor:pointer}
 #pdf .tc b{display:inline-block;min-width:20px;color:#14465e}
 #pdf .tc i{color:#3d5666;font-style:normal;font-size:10.5px}
 #pdf .dir{color:#5b6a76;font-size:10.5px}
+#pdf .na{color:#8a96a0;font-style:italic}
 #pdf td.fn{font-style:italic;color:#3d5666;text-align:center}
 #pdf .pie{margin:6px 0 0;text-align:center;color:#6b7a82;font-size:9.5px}
 #lreg label{display:flex;gap:8px;align-items:flex-start;padding:7px 2px;cursor:pointer}
@@ -586,7 +587,7 @@ function regDibujar(){
     const filas=R.map(r=>{
       const cap=capDe(k,r),pref='p|'+k+'|'+r.turno+'|otro|';
       const ex=E.filter(a=>String(a.id).startsWith(pref));ex.forEach(a=>usados.add(a.id));
-      return `<div class="rf"><div class="mu"><b>${hh(r.turno)}</b>${r.punto?' · '+esc(r.punto):''}${cap?' · '+esc(cap):''}</div>`+parseT(r.territorios).map(([n,l])=>{
+      return `<div class="rf"><div class="mu"><b>${hh(r.turno)}</b>${r.punto?' · '+esc(r.punto):''}${cap?' · '+esc(cap):''}</div>`+parseT(r.territorios).filter(([n])=>n!='Cartas').map(([n,l])=>{
         const id='p|'+k+'|'+r.turno+'|'+n,rec=ASG.find(a=>String(a.numero)==String(n)&&a.asignado==k),lock=rec&&rec.id!=id;
         return `<label class="${lock?'lk':''}"><input type="checkbox" data-k="${k}" data-t="${esc(r.turno)}" data-n="${esc(n)}" data-l="${esc(l)}" data-cap="${esc(cap)}"${rec?' checked':''}${lock?' disabled':''}><span>Territorio ${esc(n)} ${esc(zona(n))}${l?` <small>(manzanas ${esc(l.split('').join(', '))})</small>`:''}${lock?' <small>· ya está en el S-13</small>':''}</span></label>`}).join('')
       +ex.map(a=>extra(a,k,r.turno)).join('')
@@ -713,7 +714,8 @@ async function bfila(b,h){if(confirm('¿Borrar este registro?')){await llamar('b
 /* Programa */
 let TER=[],PRG=[],PUN=[],CUR=null;
 const parseT=s=>String(s||'').split(';').filter(Boolean).map(p=>{const [n,l='']=p.split(':');return [n,l]});
-const terrTxt=s=>{const L=parseT(s);return L.length?'Terr.: '+L.map(([n,l])=>n+(l?' ('+l.split('').join(',')+')':'')).join(', '):'Territorios'};
+const terrTxt=s=>{const L=parseT(s),T=L.filter(([n])=>n!='Cartas'),c=L.length>T.length;
+  return !L.length?'Territorios':(T.length?'Terr.: '+T.map(([n,l])=>n+(l?' ('+l.split('').join(',')+')':'')).join(', '):'')+(T.length&&c?' + ':'')+(c?'Cartas':'')};
 const opc=(L,v,ph)=>`<select aria-label="${ph}"><option value="">${ph}</option>`+(v&&!L.includes(v)?[...L,v]:L).map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')+'</select>';
 async function prog(){
   const box=$('#dias');box.textContent='Cargando…';
@@ -727,9 +729,7 @@ async function prog(){
     return `<select aria-label="Punto de encuentro"><option value="">Punto de encuentro</option>${pu.map(x=>`<option${x==v?' selected':''}>${esc(x)}</option>`).join('')}<option value="__otro"${man?' selected':''}>✏️ Otra dirección…</option></select><input class="po" placeholder="Escribe la dirección" aria-label="Otra dirección de encuentro" value="${man?esc(v):''}"${man?'':' hidden'}>`};
   const opcCap=(k,t,v)=>{const of=[...(OFR[k+'|'+t]||[])].filter(n=>na.includes(n)).sort(),otros=na.filter(n=>!of.includes(n)),o=x=>`<option${x==v?' selected':''}>${esc(x)}</option>`;
     return `<select aria-label="Capitán"><option value="">Capitán</option>${of.length?`<optgroup label="Se ofrecieron">${of.map(o).join('')}</optgroup>`:''}${otros.length?`<optgroup label="${of.length?'Otros':'Todos'}">${otros.map(o).join('')}</optgroup>`:''}${v&&!na.includes(v)?o(v):''}</select>`};
-  FILA=(k,r)=>`<div class="tn wr" data-k="${k}" data-t="${esc(hh(r.turno||'10:00'))}" data-ter="${esc(r.territorios)}" data-nota="${esc(r.nota)}"><select class="ho" aria-label="Horario">${(FIN.includes(hh(r.turno))||!r.turno?FIN:[...FIN,hh(r.turno)]).map(x=>`<option${x==hh(r.turno||'10:00')?' selected':''}>${x}</option>`).join('')}</select>${opcPunto(r.punto)}<div class="gr">${grHtml(r.capitan)}</div><button class="s" onclick="abrirT(this)">${esc(terrTxt(r.territorios))}</button><button class="s x" onclick="quitarFila(this)" aria-label="Quitar horario">✕</button></div>`;
-  const horaSel=t=>`<select class="ho" aria-label="Horario">${(HORAS.includes(t)?HORAS:[...HORAS,t].sort()).map(x=>`<option${x==t?' selected':''}>${x}</option>`).join('')}</select>`;
-  HSEL=horaSel;
+  FILA=(k,r)=>`<div class="tn wr" data-k="${k}" data-t="${esc(hh(r.turno||'10:00'))}" data-ter="${esc(r.territorios)}" data-nota="${esc(r.nota)}">${horaSel(hh(r.turno||'10:00'))}${opcPunto(r.punto)}<div class="gr">${grHtml(r.capitan)}</div><button class="s" onclick="abrirT(this)">${esc(terrTxt(r.territorios))}</button><button class="s x" onclick="quitarFila(this)" aria-label="Quitar horario">✕</button></div>`;
   FILASEM=(k,t,r,ex,sl)=>`<div class="tn" data-k="${k}" data-t="${esc(t)}" data-o="${esc(r.turno||'')}" data-s="${sl||''}" data-ter="${esc(r.territorios)}" data-nota="${esc(r.nota)}">${ex?horaSel(t):`<b class="hr">${t}</b><button class="s ed" onclick="editHora(this)" aria-label="Editar horario" title="Editar horario">✎</button>`}${opcPunto(r.punto)}${opcCap(k,t,r.capitan)}<button class="s" onclick="abrirT(this)">${esc(terrTxt(r.territorios))}</button><button class="s x" onclick="quitarHora(this)" aria-label="Quitar horario" title="Quitar horario">✕</button></div>`;
   DIA=z=>{let h='';
     const k=f2(new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+z));
@@ -748,8 +748,9 @@ async function prog(){
   if(!VIS.size)h='<p class="mu">No hay días a la vista. Usa los botones para agregar el día que necesites.</p>';
   box.innerHTML=h;marcar();tarde();zbot();
 }
-let DIA=null,FILA=null,FILASEM=null,HSEL=null;const VIS=new Set([1]);
+let DIA=null,FILA=null,FILASEM=null;const VIS=new Set([1]);
 const hh=t=>String(t||'').split('~')[0];
+const horaSel=t=>`<select class="ho" aria-label="Horario">${(HORAS.includes(t)?HORAS:[...HORAS,t].sort()).map(x=>`<option${x==t?' selected':''}>${x}</option>`).join('')}</select>`;
 const GRUPOS=['Grupo 1','Grupo 2','Grupo 3','Grupo 4','Grupo 5','Grupo General'];
 const grHtml=v=>{const s=String(v||'').split(',').map(x=>x.trim());return GRUPOS.map(g=>`<label><input type="checkbox" value="${g}"${s.includes(g)?' checked':''}>${g}</label>`).join('')};
 const grTxt=v=>{const L=String(v||'').split(',').map(x=>x.trim()).filter(Boolean);if(!L.length)return '';const n=L.filter(x=>/^Grupo \d$/.test(x)).map(x=>x.slice(6));return L.includes('Grupo General')&&!n.length?'Grupo General':n.length==L.length?(n.length>1?'Grupos ':'Grupo ')+n.join(', '):L.join(', ')};
@@ -761,7 +762,7 @@ function masHorario(b){
   const r=b.closest('.tn').previousElementSibling.querySelector('select.ho');if(r)r.focus();
 }
 function editHora(b){
-  const r=b.closest('.tn'),w=$d.createElement('div');w.innerHTML=HSEL(r.dataset.t);
+  const r=b.closest('.tn'),w=$d.createElement('div');w.innerHTML=horaSel(r.dataset.t);
   const e=r.querySelector('b.hr');e.replaceWith(w.firstChild);b.remove();r.querySelector('select.ho').focus();
 }
 function quitarHora(b){
@@ -882,8 +883,8 @@ function leerDlg(){const m={};$d.querySelectorAll('#dtl .tr').forEach(r=>{const 
 function rendT(m){
   const L=TER.map(x=>({x,u:ultima(x.numero)}));
   if($('#dto').value=='a')L.sort((a,b)=>(a.u||'0000').localeCompare(b.u||'0000')||a.x.numero-b.x.numero);
-  $('#dtl').innerHTML=L.length?L.map(({x,u})=>{const n=String(x.numero);
-    return `<div class="tr"><label><input type="checkbox" data-n="${esc(n)}"${n in m?' checked':''}> ${esc(n)} ${esc(lim(x.zona))}${n in CONF?` <span class="av">⚠ ya está a las ${CONF[n].map(z=>z.t).join(', ')}</span>`:''}<small class="ult">${esc(hace(u))}</small></label><input class="l" placeholder="Letras" aria-label="Letras de las manzanas del territorio ${esc(n)}" value="${esc(m[n]||'')}" oninput="this.parentNode.querySelector('[type=checkbox]').checked=true"></div>`}).join(''):'<p>Aún no hay territorios. Cárgalos en la pestaña Territorios.</p>';
+  $('#dtl').innerHTML=`<div class="tr"><label><input type="checkbox" data-n="Cartas"${'Cartas' in m?' checked':''}> ✉️ Cartas</label><input class="l" hidden aria-hidden="true" tabindex="-1"></div>`+(L.length?L.map(({x,u})=>{const n=String(x.numero);
+    return `<div class="tr"><label><input type="checkbox" data-n="${esc(n)}"${n in m?' checked':''}> ${esc(n)} ${esc(lim(x.zona))}${n in CONF?` <span class="av">⚠ ya está a las ${CONF[n].map(z=>z.t).join(', ')}</span>`:''}<small class="ult">${esc(hace(u))}</small></label><input class="l" placeholder="Letras" aria-label="Letras de las manzanas del territorio ${esc(n)}" value="${esc(m[n]||'')}" oninput="this.parentNode.querySelector('[type=checkbox]').checked=true"></div>`}).join(''):'<p>Aún no hay territorios. Cárgalos en la pestaña Territorios.</p>');
   filtrarT();
 }
 function filtrarT(){
@@ -904,12 +905,12 @@ function abrirT(b){
 }
 function dtok(){
   const L=[...$d.querySelectorAll('#dtl .tr')].filter(r=>r.querySelector('[type=checkbox]').checked).map(r=>[r.querySelector('[type=checkbox]').dataset.n,r.querySelector('.l').value.toUpperCase().replace(/[^A-ZÑ]/g,'')]);
-  const cf=L.filter(([n,l])=>(CONF[n]||[]).some(x=>solapa(l,x.l)));
+  const cf=L.filter(([n,l])=>n!='Cartas'&&(CONF[n]||[]).some(x=>solapa(l,x.l)));
   if(cf.length&&!confirm('⚠ Territorio repetido en el mismo día:\n\n'+cf.map(([n])=>'• El '+n+' ya está asignado a las '+CONF[n].map(x=>x.t).join(', ')).join('\n')+'\n\n¿Quieres usarlo igual?'))return;
   CUR.dataset.ter=L.map(([n,l])=>n+(l?':'+l:'')).join(';');CUR.querySelector('.s').textContent=terrTxt(CUR.dataset.ter);sucio(CUR);$('#dt').close();
 }
 function vistaPrevia(){
-  const nt=n=>{const t=TER.find(x=>String(x.numero)==n);return `<b>${esc(n)}</b> ${t?esc(lim(t.zona)):''}`};
+  const nt=n=>{if(n=='Cartas')return '<b>✉ Cartas</b>';const t=TER.find(x=>String(x.numero)==n);return `<b>${esc(n)}</b> ${t?esc(lim(t.zona)):''}`};
   const sin=$d.querySelectorAll('#dias .dia.sucio').length;
   if(sin&&!confirm('Hay '+sin+(sin>1?' días':' día')+' con cambios sin guardar. La vista previa solo muestra lo que ya está guardado.\n\n¿Ver la vista previa igual?'))return;
   const F=[];
@@ -921,10 +922,10 @@ function vistaPrevia(){
   const W=F.filter(x=>!x.fin);
   if(!W.length)return alert('Todavía no hay datos en el programa para mostrar.');
   const fc=k=>{const d=new Date(k+'T12:00');return `${DS[d.getDay()]} ${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`};
-  const hs=W.some(x=>x.r.capitan&&!esFin(x.k)),he=W.some(x=>x.r.capitan&&esFin(x.k));
-  const C=[{t:'Punto de encuentro',f:'punto'},{t:he?(hs?'Capitán / Grupo':'Grupo'):'Capitán',f:'capitan'},{t:'Territorio',f:'territorios'}].filter(c=>W.some(x=>x.r[c.f]));
+  const hs=W.some(x=>!esFin(x.k)),he=W.some(x=>esFin(x.k));
+  const C=[{t:'Punto de encuentro',f:'punto'},{t:he?(hs?'Capitán / Grupo':'Grupo'):'Capitán',f:'capitan'},{t:'Territorio',f:'territorios'}].filter(c=>c.f=='capitan'||W.some(x=>x.r[c.f]));
   const cel=(c,r)=>c.f=='territorios'?parseT(r.territorios).map(([n,l])=>`<span class="tc">${nt(n)}${l?` <i>· Manzanas ${l.split('').join(', ')}</i>`:''}</span>`).join('')
-    :c.f=='punto'?(()=>{const p=PUN.find(x=>x.nombre==r.punto);return esc(r.punto)+(p&&p.direccion?`<br><span class="dir">${esc(p.direccion)}</span>`:'')})():`<b>${esc(esFin(r.fecha)?grTxt(r.capitan):r.capitan)}</b>`;
+    :c.f=='punto'?(()=>{const p=PUN.find(x=>x.nombre==r.punto);return esc(r.punto)+(p&&p.direccion?`<br><span class="dir">${esc(p.direccion)}</span>`:'')})():(()=>{const v=esFin(r.fecha)?grTxt(r.capitan):String(r.capitan||'').trim();return v?`<b>${esc(v)}</b>`:'<span class="na">No asignado</span>'})();
   const G={};F.forEach(x=>(G[x.k]??=[]).push(x));
   let b='';
   Object.keys(G).sort().forEach((k,di)=>G[k].forEach((x,j)=>{
