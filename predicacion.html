@@ -26,7 +26,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-pp.png">
 <style>
 :root{--bg:#eef3f9;--card:#fff;--tx:#17212a;--mu:#5b6a76;--bd:#dce3e9;--az:#1b4f8f;--az2:#e6eff9;--ac:#1b4f8f;--g:#e4e8ec;--a:#f4d03f;--v:#2e7d4f;--w:#37424c;--e:#b3261e;--sh:0 2px 4px rgba(16,40,80,.05),0 18px 40px -12px rgba(16,40,80,.2)}
-:root[data-t=dark]{--bg:#0c131c;--card:#142030;--tx:#e6edf2;--mu:#9bacb8;--bd:#2a3844;--az:#6aaee6;--az2:#1a2b40;--ac:#2f77c4;--g:#2a343c;--a:#d4a91f;--v:#2f8f58;--w:#06090c;--e:#ff8f85;--sh:none}
+:root{--pill:rgba(255,255,255,.85)}
+:root[data-t=dark]{--pill:rgba(20,32,48,.88);--bg:#0c131c;--card:#142030;--tx:#e6edf2;--mu:#9bacb8;--bd:#2a3844;--az:#6aaee6;--az2:#1a2b40;--ac:#2f77c4;--g:#2a343c;--a:#d4a91f;--v:#2f8f58;--w:#06090c;--e:#ff8f85;--sh:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -59,15 +60,24 @@ button:focus-visible,select:focus-visible{outline:3px solid #e0a100;outline-offs
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:8px 0}
 .cal b{text-align:center;color:var(--mu);font-size:13px}
 .cal .d{padding:9px 0;color:var(--tx);background:var(--g);border:2px solid transparent;border-radius:9px;font-weight:600;min-width:0}
+.cal .d{position:relative}
 .cal .d.v{background:var(--v);color:#fff}
+.cal .d.w{background:var(--w);color:#fff}
+.cal .d.sec{color:#17212a;background-origin:border-box;background-repeat:no-repeat}
+.cal .d.sec .n{background:var(--pill);border-radius:6px;padding:0 5px}
+.cal .d.mine:after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 2px var(--card)}
 .cal .d.p{background:transparent;border:1px dashed var(--bd);color:var(--mu)}
 .cal .d.on{border-color:var(--tx);font-weight:800}
 .ley{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--mu)}
 .sw{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px}
-.sw.g{background:var(--g)}.sw.v{background:var(--v)}.sw.on{background:var(--g);border:2px solid var(--tx)}
+.sw.g{background:var(--g)}.sw.v{background:var(--v)}.sw.a{background:var(--a)}.sw.w{background:var(--w)}.sw.me{border-radius:50%;background:var(--ac);width:9px;height:9px;vertical-align:0}
 .tn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:7px 12px;border:1px solid var(--bd);border-radius:10px;margin:8px 0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .ch{background:transparent;color:var(--az);border-color:var(--bd)}
+.ac{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-top:6px;border-top:1px dashed var(--bd)}
+.ac span{font-size:14px;color:var(--mu);flex:1 1 150px}
+.ac select{flex:1 1 170px;width:auto;padding:5px 8px}
+details.mw>summary{cursor:pointer;font-weight:700;font-size:17px;color:var(--az);margin:14px 0 4px}
 .ch.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .ch.ya:disabled{opacity:1;background:rgba(46,160,90,.2);border-color:rgba(46,160,90,.6);color:var(--tx)}
 .ch.re:disabled{opacity:1;background:#fde8c8;border-color:#f0b765;color:#7a3f00}
@@ -87,16 +97,16 @@ button:focus-visible,select:focus-visible{outline:3px solid #e0a100;outline-offs
 <main>
 <section>
   <h2>Disponibilidad para la predicación pública</h2>
-  <div class="aviso"><b>¿Cómo funciona?</b><ol><li>Elige tu nombre.</li><li>Toca en el calendario los días en que puedes participar.</li><li>Elige los horarios de cada día y pulsa <b>Enviar disponibilidad</b>.</li></ol><small>Los jueves, desde las 16:30, hay Reunión de Congregación.</small></div>
+  <div class="aviso"><b>¿Cómo funciona?</b><ol><li>Elige tu nombre.</li><li>Toca en el calendario los días en que puedes participar.</li><li>Elige los horarios de cada día. Si quieres, agrega un <b>acompañante</b> de la lista.</li><li>Pulsa <b>Enviar disponibilidad</b>. Abajo ves tus turnos y si están confirmados o pendientes.</li></ol><small>Los jueves, desde las 16:30, hay Reunión de Congregación.</small></div>
   <label for="nombre">Nombre</label><select id="nombre"></select>
   <div class="nav"><button class="s" id="ant" aria-label="Mes anterior">‹</button><h2 id="cmes"></h2><button class="s" id="sig" aria-label="Mes siguiente">›</button></div>
   <div id="cal" class="cal"></div>
-  <p class="ley"><span><i class="sw v"></i>Ya enviado</span><span><i class="sw g"></i>Disponible</span><span><i class="sw on"></i>Elegido ahora</span></p>
+  <p class="ley"><span><i class="sw a"></i>Horarios disponibles</span><span><i class="sw v"></i>Día completo</span><span><i class="sw g"></i>Libre</span><span><i class="sw w"></i>Sin turnos</span><span><i class="sw me"></i>Tus turnos</span></p>
   <p id="resumen"></p>
   <div id="hd"></div>
   <p><button id="env">Enviar disponibilidad</button></p>
   <div id="ok" role="status" aria-live="polite"></div>
-  <div id="misw" hidden><h2>Mis turnos ofrecidos</h2><div id="mis"></div></div>
+  <details class="mw" id="misw" open hidden><summary id="mist">Mis turnos ofrecidos</summary><div id="mis"></div></details>
 </section>
 </main>
 <script>
@@ -107,7 +117,7 @@ const DSL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado']
 const $=s=>document.querySelector(s);
 const f2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hoy=new Date(),HK=f2(hoy);
-let Y=hoy.getFullYear(),M=hoy.getMonth(),MIS=[],NM=[],S={};
+let Y=hoy.getFullYear(),M=hoy.getMonth(),MIS=[],NM=[],S={},DISP={},AC={};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UP=t=>String(t??'').toLocaleUpperCase('es');
 const jue=k=>new Date(k+'T12:00').getDay()==4;
@@ -121,31 +131,57 @@ async function api(a,x){const r=await fetch(URL_SCRIPT,{method:'POST',body:JSON.
 const nom=()=>$('#nombre').value.trim();
 const enviado=(k,f)=>MIS.some(x=>x.fecha==k&&x.franja==f);
 function dec(t,c){const m=$('#ok');m.textContent=t;m.className=c||'';alto()}
+const CUPOS=2;
+const dp=(k,i)=>DISP[k+'|'+FR[i]]||{n:0,b:''};
+const cerrada=(k,i)=>bloq(k,i)||!!dp(k,i).b;
 function cal(){
   $('#cmes').textContent=MESES[M]+' '+Y;
   $('#ant').disabled=Y==hoy.getFullYear()&&M<=hoy.getMonth();
   $('#sig').disabled=(Y-hoy.getFullYear())*12+M-hoy.getMonth()>=6;
   const n=new Date(Y,M+1,0).getDate(),ini=(new Date(Y,M,1).getDay()+6)%7,ks=Object.keys(S).sort();
   let h='LMXJVSD'.split('').map(d=>`<b>${d}</b>`).join('')+'<i></i>'.repeat(ini);
-  for(let d=1;d<=n;d++){const k=Y+'-'+String(M+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),pas=k<HK,ya=MIS.some(x=>x.fecha==k);
-    h+=`<button class="d ${pas?'p':ya?'v':''}${S[k]?' on':''}" ${pas?'disabled':''} data-k="${k}" aria-label="${fechaLarga(k)}">${d}${S[k]?'✓':''}</button>`}
+  for(let d=1;d<=n;d++){
+    const k=Y+'-'+String(M+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),pas=k<HK,mine=MIS.some(x=>x.fecha==k);
+    const act=FR.map((f,i)=>i).filter(i=>!cerrada(k,i));
+    let cls='',st='';
+    if(pas)cls='p';
+    else if(!act.length)cls='w';
+    else if(act.every(i=>dp(k,i).n>=CUPOS))cls='v';
+    else if(act.some(i=>dp(k,i).n>=1)){
+      cls='sec';const N=act.length;
+      st=` style="background-image:linear-gradient(to bottom,${act.map((i,j)=>`${dp(k,i).n>=1?'var(--a)':'var(--g)'} ${j*100/N}% ${(j+1)*100/N}%`).join(',')})"`;
+    }
+    h+=`<button class="d ${cls}${S[k]?' on':''}${mine&&!pas?' mine':''}"${st} ${pas||cls=='w'?'disabled':''} data-k="${k}" aria-label="${fechaLarga(k)}"><span class="n">${d}${S[k]?'✓':''}</span></button>`;
+  }
   $('#cal').innerHTML=h;
   $('#resumen').textContent=ks.length?`Has elegido ${ks.length} día${ks.length>1?'s':''}.`:'Todavía no has elegido ningún día.';
-  $('#hd').innerHTML=ks.length?'<label>Elige los horarios de cada día</label>'+ks.map(k=>`<div class="tn"><b style="min-width:110px">${new Date(k+'T12:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})}</b><span class="chips">`+FR.map((f,i)=>{
-    const b=bloq(k,i),ya=enviado(k,f);
-    return `<button class="ch${S[k].has(f)?' on':''}${b?' re':ya?' ya':''}" ${b||ya?'disabled':''} data-k="${k}" data-f="${f}">${f}${b?' (Reunión)':ya?' (ya enviado)':''}</button>`}).join('')+'</span></div>').join(''):'';
+  $('#hd').innerHTML=ks.length?'<label>Elige los horarios de cada día</label>'+ks.map(k=>{
+    let ac='';
+    const chips=FR.map((f,i)=>{
+      const c=cerrada(k,i),ya=enviado(k,f),lib=CUPOS-dp(k,i).n,full=!c&&!ya&&lib<=0,sel=S[k].has(f);
+      if(sel&&!c&&!ya&&lib>=2)ac+=`<div class="ac"><span>${f}: agregar acompañante (opcional)</span><select data-k="${k}" data-f="${f}" aria-label="Acompañante para ${f}"><option value="">Sin acompañante</option>${NM.filter(x=>x!=nom()).map(x=>`<option value="${esc(x)}"${AC[k+'|'+f]==x?' selected':''}>${esc(UP(x))}</option>`).join('')}</select></div>`;
+      else if(sel&&!c&&!ya&&lib==1)ac+=`<div class="ac"><span>${f}: queda 1 lugar, irás con quien ya está anotado.</span></div>`;
+      return `<button class="ch${sel?' on':''}${c?' re':ya?' ya':''}" ${c||ya||full?'disabled':''} data-k="${k}" data-f="${f}">${f}${c?' ('+(dp(k,i).b||'Reunión')+')':ya?' (ya enviado)':full?' (completo)':dp(k,i).n==1?' (1 de 2)':''}</button>`}).join('');
+    return `<div class="tn"><b style="min-width:110px">${new Date(k+'T12:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})}</b><span class="chips">${chips}</span>${ac}</div>`}).join(''):'';
   alto();
 }
 function mis(){
-  const w=$('#misw'),L=MIS.filter(x=>x.fecha>=HK).sort((a,b)=>(a.fecha+a.franja).localeCompare(b.fecha+b.franja));
+  const w=$('#misw'),L=MIS.filter(x=>x.fecha>=HK).sort((a,b)=>a.fecha.localeCompare(b.fecha)||FR.indexOf(a.franja)-FR.indexOf(b.franja));
   if(!nom()){w.hidden=true;alto();return}
   w.hidden=false;
-  $('#mis').innerHTML=L.length?L.map(x=>`<div class="mi"><div><b>${corto(x.fecha)}</b><br><span class="mu">${esc(x.franja)}</span></div><span class="bd ${x.aprobado=='si'?'ok':'pen'}">${x.aprobado=='si'?'✓ Confirmado':'Pendiente de confirmar'}</span>${x.aprobado=='si'?'':`<button class="s" data-id="${esc(x.id)}" aria-label="Quitar este ofrecimiento">🗑️</button>`}</div>`).join(''):'<p class="mu">Todavía no tienes turnos ofrecidos de hoy en adelante.</p>';
+  $('#mist').textContent='Mis turnos ofrecidos'+(L.length?` (${L.length})`:'');
+  $('#mis').innerHTML=L.length?L.map(x=>{
+    const con=x.soyAcomp?`Te anotó: ${esc(UP(x.titular))}`:x.acompanante?`Con: ${esc(UP(x.acompanante))}`:'Sin acompañante';
+    return `<div class="mi"><div><b>${corto(x.fecha)}</b><br><span class="mu">${esc(x.franja)} · ${con}</span></div><span class="bd ${x.aprobado=='si'?'ok':'pen'}">${x.aprobado=='si'?'✓ Confirmado':'Pendiente de confirmar'}</span>${x.aprobado=='si'?'':`<button class="s" data-id="${esc(x.id)}" data-a="${x.soyAcomp?1:''}" aria-label="${x.soyAcomp?'Quitar mi participación':'Quitar este ofrecimiento'}">🗑️</button>`}</div>`}).join(''):'<p class="mu">Todavía no tienes turnos ofrecidos de hoy en adelante.</p>';
   alto();
+}
+async function cargarDisp(){
+  try{const r=await api('ppDisp',{});if(r.ok){DISP={};(r.disp||[]).forEach(x=>DISP[x.fecha+'|'+x.franja]=x);cal()}}catch(e){}
 }
 async function cargarMis(){
   if(!nom()){MIS=[];mis();cal();return}
   try{const r=await api('ppMis',{nombre:nom()});if(r.ok){MIS=r.mis||[];mis();cal()}}catch(e){}
+  cargarDisp();
 }
 async function cargarNombres(){
   try{const r=await api('ppVoluntarios',{});if(r.ok)NM=r.nombres||[]}catch(e){}
@@ -159,10 +195,11 @@ $('#nombre').addEventListener('change',()=>{try{localStorage.pp_nombre=nom()}cat
 $('#ant').onclick=()=>{M--;if(M<0){M=11;Y--}cal()};
 $('#sig').onclick=()=>{M++;if(M>11){M=0;Y++}cal()};
 $('#cal').addEventListener('click',e=>{const b=e.target.closest('.d');if(!b||b.disabled)return;const k=b.dataset.k;if(S[k])delete S[k];else S[k]=new Set();cal()});
-$('#hd').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const s=S[b.dataset.k];s.has(b.dataset.f)?s.delete(b.dataset.f):s.add(b.dataset.f);cal()});
+$('#hd').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;const s=S[b.dataset.k];if(s.has(b.dataset.f)){s.delete(b.dataset.f);delete AC[b.dataset.k+'|'+b.dataset.f]}else s.add(b.dataset.f);cal()});
+$('#hd').addEventListener('change',e=>{const s=e.target.closest('select[data-k]');if(!s)return;AC[s.dataset.k+'|'+s.dataset.f]=s.value});
 $('#mis').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-id]');if(!b)return;
-  if(!confirm('¿Quitar este ofrecimiento?'))return;
+  if(!confirm(b.dataset.a?'¿Quitar tu participación en este turno?':'¿Quitar este ofrecimiento?'))return;
   b.disabled=true;
   try{const r=await api('ppQuitar',{nombre:nom(),id:b.dataset.id});if(r.ok)await cargarMis();else{dec(r.error=='confirmado'?'Ese horario ya fue confirmado; avisa al encargado para cambiarlo.':'No se pudo quitar.','e');b.disabled=false}}
   catch(err){dec('No se pudo conectar. Intenta de nuevo.','e');b.disabled=false}
@@ -173,15 +210,15 @@ $('#env').onclick=async()=>{
   if(!ks.length)return dec('Elige al menos un día.','e');
   if(ks.some(k=>!S[k].size))return dec('Cada día elegido necesita al menos un horario.','e');
   const b=$('#env');b.disabled=true;dec('Enviando…');
-  const items=ks.flatMap(k=>[...S[k]].map(franja=>({fecha:k,franja})));
+  const items=ks.flatMap(k=>[...S[k]].map(franja=>({fecha:k,franja,acomp:AC[k+'|'+franja]||''})));
   try{
     const r=await api('ppOfrecer',{nombre:nom(),items});
-    if(r.ok){const n=r.nuevos??items.length,rp=r.repetidos||0;S={};dec('¡Listo! '+(n?'Se '+(n>1?'enviaron '+n+' ofrecimientos':'envió 1 ofrecimiento')+'.':'No se agregó nada nuevo.')+(rp?' Ya tenías '+rp+(rp>1?' enviados antes':' enviado antes')+', no se repitieron.':''));await cargarMis();cal()}
+    if(r.ok){const n=r.nuevos??items.length,rp=r.repetidos||0,ll=r.llenos||0;S={};AC={};dec('¡Listo! '+(n?'Se '+(n>1?'enviaron '+n+' ofrecimientos':'envió 1 ofrecimiento')+'.':'No se agregó nada nuevo.')+(rp?' Ya tenías '+rp+(rp>1?' enviados antes':' enviado antes')+', no se repitieron.':'')+(ll?' '+ll+(ll>1?' horarios no se enviaron':' horario no se envió')+' porque ya estaban completos o tu acompañante ya estaba anotado.':''));await cargarMis();cal()}
     else dec(r.error=='no voluntario'?'Tu nombre no está en la lista de voluntarios. Avisa al encargado.':r.error=='jueves'?'Los jueves desde las 16:30 hay Reunión de Congregación.':r.error=='ocupado'?'Hay mucha gente enviando. Intenta de nuevo en unos segundos.':'No se pudo enviar. Revisa los datos e intenta de nuevo.','e');
   }catch(err){dec('No se pudo conectar. Revisa tu internet e intenta de nuevo.','e')}
   b.disabled=false;
 };
-cal();cargarNombres();
+cal();cargarNombres();cargarDisp();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>

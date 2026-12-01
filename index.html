@@ -347,7 +347,7 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
       <div id="ppo">
         <div id="ppl"></div>
         <h3 style="margin:18px 0 6px">Agregar a mano</h3>
-        <div class="ppa"><input id="ppan" type="text" placeholder="Nombre" maxlength="80" aria-label="Nombre"><input id="ppaf" type="date" aria-label="Fecha"><select id="ppah" aria-label="Horario"></select><button class="s" onclick="ppAgregar(this)">Agregar</button></div>
+        <div class="ppa"><input id="ppan" type="text" placeholder="Nombre" maxlength="80" aria-label="Nombre"><select id="ppac" aria-label="Acompañante"><option value="">Sin acompañante</option></select><input id="ppaf" type="date" aria-label="Fecha"><select id="ppah" aria-label="Horario"></select><button class="s" onclick="ppAgregar(this)">Agregar</button></div>
         <h3 style="margin:18px 0 6px">Bloquear horarios (reunión, feriado…)</h3>
         <div class="ppa"><input id="ppbt" type="text" list="ppbl" placeholder="Texto, ej. REUNIÓN" maxlength="40" aria-label="Texto del bloqueo"><datalist id="ppbl"><option value="REUNIÓN"><option value="Feriado / Cerrado"></datalist><input id="ppbf" type="date" aria-label="Fecha"><select id="ppbd" aria-label="Desde"></select><select id="ppbh" aria-label="Hasta"></select><button class="s" onclick="ppBloquear(this)">Bloquear</button></div>
       </div>
@@ -1245,7 +1245,11 @@ function ppVer(){
 }
 function ppSub(v){PPS=v;ppDib()}
 async function ppCarga(){
-  try{const L=await llamar('listar',{hoja:'PPOfertas'});if(Array.isArray(L)){PP=L;ppDib()}}catch(e){$('#ppl').textContent='No se pudo cargar.'}
+  try{
+    const [L,V]=await Promise.all([llamar('listar',{hoja:'PPOfertas'}),llamar('listar',{hoja:'PPVoluntarios'})]);
+    if(Array.isArray(V)){const sel=$('#ppac'),v0=sel.value;sel.innerHTML='<option value="">Sin acompañante</option>'+V.map(x=>x.nombre).filter(Boolean).sort((a,b)=>a.localeCompare(b,'es')).map(n=>`<option value="${esc(n)}">${esc(UP(n))}</option>`).join('');sel.value=v0}
+    if(Array.isArray(L)){PP=L;ppDib()}
+  }catch(e){$('#ppl').textContent='No se pudo cargar.'}
 }
 function ppMes(n){PPM+=n;if(PPM<0){PPM=11;PPY--}if(PPM>11){PPM=0;PPY++}ppDib()}
 const ppPre=()=>PPY+'-'+String(PPM+1).padStart(2,'0');
@@ -1262,7 +1266,7 @@ function ppDib(){
     const g=L.filter(x=>x.fecha==f&&x.franja==h);if(!g.length)return'';
     return `<div class="ppf"><b>${h}</b>`+g.map(x=>ppBl(x)
       ?`<span class="ppc bl"><span style="padding:5px 10px">${esc(String(x.nombre).slice(1))}</span><button data-id="${esc(x.id)}" data-n="${esc(String(x.nombre).slice(1))}" onclick="ppBorrar(this)" aria-label="Quitar bloqueo">✕</button></span>`
-      :`<span class="ppc${x.aprobado=='si'?' ok':''}"><button data-id="${esc(x.id)}" data-v="${x.aprobado=='si'?'':'si'}" onclick="ppAprobar(this)" aria-label="${x.aprobado=='si'?'Quitar confirmación de ':'Confirmar a '}${esc(x.nombre)}">${x.aprobado=='si'?'✓ ':''}${esc(UP(x.nombre))}</button><button data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="ppBorrar(this)" aria-label="Eliminar a ${esc(x.nombre)}">✕</button></span>`).join('')+'</div>';
+      :`<span class="ppc${x.aprobado=='si'?' ok':''}"><button data-id="${esc(x.id)}" data-v="${x.aprobado=='si'?'':'si'}" onclick="ppAprobar(this)" aria-label="${x.aprobado=='si'?'Quitar confirmación de ':'Confirmar a '}${esc(x.nombre)}${x.acompanante?' y '+esc(x.acompanante):''}">${x.aprobado=='si'?'✓ ':''}${esc(UP(x.nombre))}${x.acompanante?' + '+esc(UP(x.acompanante)):''}</button><button data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="ppBorrar(this)" aria-label="Eliminar a ${esc(x.nombre)}">✕</button></span>`).join('')+'</div>';
   }).join('')+'</div>').join('')||'<p>No hay ofrecimientos este mes.</p>';
 }
 async function ppAprobar(b){b.disabled=true;await llamar('ppAprobar',{id:b.dataset.id,valor:b.dataset.v});ppCarga()}
@@ -1271,7 +1275,7 @@ async function ppAgregar(b){
   const n=$('#ppan').value.trim(),f=$('#ppaf').value,h=$('#ppah').value;
   if(n.length<3||n.charAt(0)=='#'||!f)return toast('Escribe el nombre y elige la fecha.',1);
   b.disabled=true;
-  try{await llamar('ppAgregar',{nombre:n,fecha:f,franja:h});$('#ppan').value='';toast('Agregado y confirmado.');await ppCarga()}catch(e){toast('No se pudo agregar.',1)}
+  try{await llamar('ppAgregar',{nombre:n,fecha:f,franja:h,acomp:$('#ppac').value});$('#ppan').value='';$('#ppac').value='';toast('Agregado y confirmado.');await ppCarga()}catch(e){toast('No se pudo agregar.',1)}
   b.disabled=false;
 }
 async function ppBloquear(b){
@@ -1286,7 +1290,7 @@ async function ppBloquear(b){
 function ppImg(){
   const L=PP.filter(x=>x.aprobado=='si'&&x.fecha.startsWith(ppPre())),FT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',E=2;
   const fin=L.some(r=>{const w=new Date(r.fecha+'T12:00').getDay();return w==0||w==6}),NC=fin?7:5,W=fin?1120:920,PAD=22,CW=(W-PAD*2)/NC;
-  const gen=new Map();L.forEach(r=>{const m=gen.get(r.fecha)||{};(m[r.franja]??=[]).push(r.nombre);gen.set(r.fecha,m)});
+  const gen=new Map();L.forEach(r=>{const m=gen.get(r.fecha)||{};const a=(m[r.franja]??=[]);a.push(r.nombre);if(r.acompanante&&!ppBl(r))a.push(r.acompanante);gen.set(r.fecha,m)});
   const RH=28,LH=28,HH=40,GAP=26,ult=new Date(PPY,PPM+1,0).getDate(),semanas=[];
   let ini=new Date(PPY,PPM,1);ini.setDate(ini.getDate()-((ini.getDay()+6)%7));
   const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
