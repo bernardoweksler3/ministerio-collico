@@ -92,6 +92,9 @@ summary{cursor:pointer;font-weight:600;color:var(--az);margin:6px 0}
 .tabs button[data-v=prec].on{background:#2a7f55;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 .pin{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:7px;border-radius:10px;background:#e53935;color:#fff;font-size:11.5px;font-weight:700;line-height:1;vertical-align:1px;box-shadow:0 0 0 2px var(--card)}
 .tabs button.on .pin{box-shadow:0 0 0 2px var(--ac)}
+.msec{margin-top:6px}
+.msec>h1{font-size:19px}
+.mgt button.on,#mgb.on{background:#1f5bb0;border-color:#1f5bb0;color:#fff}
 .dia,.fd{border:1px solid var(--bd);border-radius:10px;margin:10px 0;overflow:hidden}
 .dia h3{padding:7px 12px;background:var(--az2);font-size:15px}
 .fd h3{padding:7px 12px;font-size:15px;background:var(--az);color:var(--card)}
@@ -236,11 +239,6 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
   <button data-v="cap" onclick="ir('cap')">Capitanes de Grupo</button>
   <button data-v="pp" onclick="ir('pp')">Predicación Pública</button>
   <button data-v="prec" onclick="ir('prec')">Precursorado Auxiliar</button>
-  <button data-v="ofr" onclick="ir('ofr')">Ofrecimientos<span class="pin" id="pin" hidden></span></button>
-  <button data-v="pto" onclick="ir('pto')">Puntos de encuentro</button>
-  <button data-v="ter" onclick="ir('ter')">Territorios</button>
-  <button data-v="prog" onclick="ir('prog')">Programa</button>
-  <button data-v="est" onclick="ir('est')">Estadísticas</button>
 </nav>
 
 <section id="cap">
@@ -257,9 +255,16 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
   <p><button id="env" onclick="enviar()">Enviar disponibilidad</button></p>
   <div id="ok"></div>
   <div id="mis" hidden><h2>Mis turnos ofrecidos</h2><div id="lmis"></div></div>
-</section>
-
-<section id="ofr" hidden>
+  <div class="pa" id="mgw">
+    <div class="pab"><button class="s" id="mgb" onclick="mgVer()">Gestionar Programa<span class="pin" hidden></span></button></div>
+    <div id="mg" hidden>
+      <div class="pab mgt" style="margin:12px 0" role="group" aria-label="Gestionar programa">
+        <button class="s" data-m="ofr" onclick="ir('ofr')">Ofrecimientos<span class="pin" hidden></span></button>
+        <button class="s" data-m="pto" onclick="ir('pto')">Puntos de encuentro</button>
+        <button class="s" data-m="ter" onclick="ir('ter')">Territorios</button>
+        <button class="s" data-m="prog" onclick="ir('prog')">Programa</button>
+      </div>
+<div class="msec" id="ofr" hidden>
   <h1>Ofrecimientos</h1>
   <p class="mu">Personas que se ofrecieron como capitanes, de hoy en adelante. Elige quién será capitán de cada horario; al elegirlo, pasa a «Registros aceptados».</p>
   <div class="pab" role="group" aria-label="Ofrecimientos">
@@ -268,7 +273,52 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
   </div>
   <div id="lofr"></div>
   <p class="so" hidden><button class="pel" onclick="borrarTodo('Inscripciones','todos los ofrecimientos')">Borrar todo</button></p>
+</div>
+<div class="msec" id="pto" hidden><h1>Puntos de encuentro</h1><div id="lpto"></div><p class="so" hidden><button class="pel" onclick="borrarTodo('Puntos','todos los puntos de encuentro')">Borrar todo</button></p></div>
+<div class="msec" id="ter" hidden>
+  <h1>Territorios</h1>
+  <div class="sub noimp" role="group" aria-label="Secciones de territorios">
+    <button id="sb-lista" class="on" onclick="sub('lista')">Territorios</button>
+    <button id="sb-reg" onclick="sub('reg')">Registro S-13</button>
+  </div>
+  <div id="t-lista">
+    <details class="so noimp" hidden><summary>Cargar lista completa · solo administrador</summary>
+      <p>Pega una línea por territorio: primero el número y luego el nombre. Ejemplo: 1 Villa Los Álamos</p>
+      <textarea id="tl" rows="8"></textarea>
+      <p><button onclick="tcargar()">Cargar territorios</button></p>
+    </details>
+    <details id="dlt"><summary>Todos los territorios</summary>
+      <input id="tbus" class="noimp" placeholder="Buscar territorio por número o nombre" aria-label="Buscar territorio" oninput="tfiltro()">
+      <div id="lter"></div>
+      <p class="so" hidden><button class="pel" onclick="borrarTodo('Territorios','todos los territorios')">Borrar todo</button></p>
+    </details>
+    <details class="noimp"><summary>Importar formularios S-13 (.docx)</summary>
+      <p id="s13n" class="mu" hidden>🔒 Solo el administrador puede importar formularios.</p>
+      <p>Elige uno o más formularios S-13 llenos. Se agregan al registro y se actualiza el "Último" de cada territorio. Si importas el mismo archivo dos veces, no se repite nada.</p>
+      <input type="file" id="s13f" accept=".docx" multiple aria-label="Archivos S-13">
+      <p><button id="s13b" onclick="s13Importar(this)">Importar</button></p><p id="s13r" class="mu"></p>
+    </details>
+  </div>
+  <div id="t-reg" hidden>
+    <p class="mu">Marca con ✓ los territorios que sí se trabajaron en cada programa. Al marcarlos quedan anotados en el formulario S-13 y se actualiza el "Último" de cada territorio. Si no se trabajó, déjalo sin marcar.</p>
+    <div id="s13bt"></div>
+    <div id="lreg" class="regf"></div>
+  </div>
+</div>
+<div class="msec" id="prog" hidden>
+  <h1>Programa</h1>
+  <p class="mu noimp">Se muestra el día de mañana. Usa los botones para agregar días antes o después. Completa cada horario y pulsa <b>Guardar día</b>; cuando el día esté completo se pondrá verde. «<b>Quitar de la vista</b>» solo oculta el día para mantener la página limpia: no borra lo que ya está guardado ni los capitanes confirmados. Con <b>✎</b> cambias la hora de un horario, con <b>＋ Agregar horario</b> sumas otro y con <b>✕</b> lo quitas. Sábado y domingo: elige los grupos de cada horario.</p>
+  <p class="noimp"><button class="s" id="zant" onclick="masDia(-1)">＋ Agregar día anterior</button></p>
+    <div id="dias"></div>
+  <p class="noimp"><button class="s" id="zsig" onclick="masDia(1)">＋ Agregar día siguiente</button></p>
+  <p class="noimp"><button onclick="vistaPrevia()">Vista previa del programa</button></p>
+  <p class="so" hidden><button class="pel" onclick="borrarTodo('Programa','todo el programa')">Borrar todo</button></p>
+</div>
+    </div>
+  </div>
 </section>
+
+
 
 <section id="prec" hidden>
   <iframe id="fprec" title="Solicitud de Precursor Auxiliar" style="width:100%;height:520px;border:0;display:block" loading="lazy"></iframe>
@@ -324,54 +374,12 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
     </div>
   </div>
 </section>
-<section id="pto" hidden><h1>Puntos de encuentro</h1><div id="lpto"></div><p class="so" hidden><button class="pel" onclick="borrarTodo('Puntos','todos los puntos de encuentro')">Borrar todo</button></p></section>
-<section id="ter" hidden>
-  <h1>Territorios</h1>
-  <div class="sub noimp" role="group" aria-label="Secciones de territorios">
-    <button id="sb-lista" class="on" onclick="sub('lista')">Territorios</button>
-    <button id="sb-reg" onclick="sub('reg')">Registro S-13</button>
-  </div>
-  <div id="t-lista">
-    <details class="so noimp" hidden><summary>Cargar lista completa · solo administrador</summary>
-      <p>Pega una línea por territorio: primero el número y luego el nombre. Ejemplo: 1 Villa Los Álamos</p>
-      <textarea id="tl" rows="8"></textarea>
-      <p><button onclick="tcargar()">Cargar territorios</button></p>
-    </details>
-    <details id="dlt"><summary>Todos los territorios</summary>
-      <input id="tbus" class="noimp" placeholder="Buscar territorio por número o nombre" aria-label="Buscar territorio" oninput="tfiltro()">
-      <div id="lter"></div>
-      <p class="so" hidden><button class="pel" onclick="borrarTodo('Territorios','todos los territorios')">Borrar todo</button></p>
-    </details>
-    <details class="noimp"><summary>Importar formularios S-13 (.docx)</summary>
-      <p id="s13n" class="mu" hidden>🔒 Solo el administrador puede importar formularios.</p>
-      <p>Elige uno o más formularios S-13 llenos. Se agregan al registro y se actualiza el "Último" de cada territorio. Si importas el mismo archivo dos veces, no se repite nada.</p>
-      <input type="file" id="s13f" accept=".docx" multiple aria-label="Archivos S-13">
-      <p><button id="s13b" onclick="s13Importar(this)">Importar</button></p><p id="s13r" class="mu"></p>
-    </details>
-  </div>
-  <div id="t-reg" hidden>
-    <p class="mu">Marca con ✓ los territorios que sí se trabajaron en cada programa. Al marcarlos quedan anotados en el formulario S-13 y se actualiza el "Último" de cada territorio. Si no se trabajó, déjalo sin marcar.</p>
-    <div id="s13bt"></div>
-    <div id="lreg" class="regf"></div>
-  </div>
-</section>
 
-<section id="prog" hidden>
-  <h1>Programa</h1>
-  <p class="mu noimp">Se muestra el día de mañana. Usa los botones para agregar días antes o después. Completa cada horario y pulsa <b>Guardar día</b>; cuando el día esté completo se pondrá verde. «<b>Quitar de la vista</b>» solo oculta el día para mantener la página limpia: no borra lo que ya está guardado ni los capitanes confirmados. Con <b>✎</b> cambias la hora de un horario, con <b>＋ Agregar horario</b> sumas otro y con <b>✕</b> lo quitas. Sábado y domingo: elige los grupos de cada horario.</p>
-  <p class="noimp"><button class="s" id="zant" onclick="masDia(-1)">＋ Agregar día anterior</button></p>
-    <div id="dias"></div>
-  <p class="noimp"><button class="s" id="zsig" onclick="masDia(1)">＋ Agregar día siguiente</button></p>
-  <p class="noimp"><button onclick="vistaPrevia()">Vista previa del programa</button></p>
-  <p class="so" hidden><button class="pel" onclick="borrarTodo('Programa','todo el programa')">Borrar todo</button></p>
-</section>
 
-<section id="est" hidden>
-  <h1>Estadísticas</h1>
-  <p>Veces que cada persona fue capitán, contando los turnos asignados en el Programa hasta hoy.</p>
-  <div id="graf"></div>
-  <p class="so" hidden><button class="pel" onclick="statsReset()">Reiniciar estadísticas</button></p>
-</section>
+
+
+
+
 
 <section id="acc" hidden>
   <h1>Acceso</h1>
@@ -400,8 +408,8 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
     <p><button onclick="uadd()">Agregar usuario</button></p>
     <p class="mu">Los usuarios nuevos entran con la contraseña provisoria <b>12345678</b> y el sistema les pide cambiarla de inmediato. Si escribes un usuario que ya existe, su contraseña vuelve a la provisoria.</p>
     <h2>Empezar de nuevo</h2>
-    <p class="mu">Borra todos los ofrecimientos y todo lo ingresado en el Programa, y reinicia las estadísticas. <b>No</b> borra los nombres de capitanes, los usuarios, los territorios, los puntos de encuentro ni el registro S-13.</p>
-    <p><button class="pel" onclick="limpiarTodo(this)">Limpiar ofrecimientos, programa y estadísticas</button></p>
+    <p class="mu">Borra todos los ofrecimientos y todo lo ingresado en el Programa. <b>No</b> borra los nombres de capitanes, los usuarios, los territorios, los puntos de encuentro ni el registro S-13.</p>
+    <p><button class="pel" onclick="limpiarTodo(this)">Limpiar ofrecimientos y programa</button></p>
     <h2>Nombres para capitanes</h2>
     <div class="dia" id="ln"></div>
     <label for="nn">Nuevo nombre</label><input id="nn">
@@ -470,19 +478,32 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 
 const ICO_IN='<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>',
   ICO_USR='<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>';
+const MG=['ofr','pto','ter','prog'];let MGL='ofr';
+function mgVer(){
+  if(!U){DEST='ofr';NOTA='Para gestionar el programa ingresa con tu usuario y contraseña.';ir('acc');return}
+  if(R!='admin'&&R!='usuario')return toast('No tienes acceso para gestionar el programa.',1);
+  ir(MG.includes(V)?'cap':MGL);
+}
 function ir(v){
   if(R=='precursor'&&v!='prec'&&v!='acc')v='prec';
   if(R=='pp'&&v!='pp'&&v!='acc')v='pp';
+  if(MG.includes(v)&&R!='admin'&&R!='usuario'&&U)v='cap';
   if(!U&&v!='cap'&&v!='acc'&&v!='prec'&&v!='pp'){DEST=v;NOTA='Esta sección requiere acceso. Ingresa con tu usuario y contraseña.';v='acc'}
   V=v;
   $d.querySelectorAll('.so').forEach(e=>e.hidden=R!='admin');
   {const ok=R=='admin'||R=='precursor';$d.querySelectorAll('.aut').forEach(e=>e.hidden=!ok)}
   {const ok=R=='admin'||R=='pp';$d.querySelectorAll('.aup').forEach(e=>e.hidden=!ok)}
   {const ok=R=='admin';$('#s13f').disabled=$('#s13b').disabled=!ok;$('#s13n').hidden=ok}
-  $d.querySelectorAll('section').forEach(s=>s.hidden=s.id!=v);
-  $d.querySelectorAll('.tabs button').forEach(b=>{b.hidden=(R=='precursor'&&b.dataset.v!='prec')||(R=='pp'&&b.dataset.v!='pp');b.classList.toggle('on',b.dataset.v==v)});
+  const top=MG.includes(v)?'cap':v;
+  if(MG.includes(v))MGL=v;
+  $d.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=top);
+  $('#mgw').hidden=!!U&&R!='admin'&&R!='usuario';
+  $('#mg').hidden=!MG.includes(v);$('#mgb').classList.toggle('on',MG.includes(v));
+  $d.querySelectorAll('.msec').forEach(e=>e.hidden=e.id!=v);
+  $d.querySelectorAll('.mgt button').forEach(b=>b.classList.toggle('on',b.dataset.m==v));
+  $d.querySelectorAll('.tabs button').forEach(b=>{b.hidden=(R=='precursor'&&b.dataset.v!='prec')||(R=='pp'&&b.dataset.v!='pp');b.classList.toggle('on',b.dataset.v==top)});
   $('#pie').innerHTML=(U?ICO_USR:ICO_IN)+'<span>'+esc(U?'Acceso ('+U+')':'Acceso')+'</span>';
-  ({cap:pub,ofr:cap,pto:()=>lista('Puntos','#lpto'),ter:()=>sub(ST),prog,acc:vacc,est,prec:vprec,pp:vpp})[v]();
+  ({cap:pub,ofr:cap,pto:()=>lista('Puntos','#lpto'),ter:()=>sub(ST),prog,acc:vacc,prec:vprec,pp:vpp})[v]();
   badge();
 }
 function salir(forzado){
@@ -725,12 +746,11 @@ function tema(){const t=$d.documentElement.dataset.t=='dark'?'light':'dark';$d.d
 const ico=()=>{$('#tm').textContent=$d.documentElement.dataset.t=='dark'?'☀️ Claro':'🌙 Oscuro'};
 function peligro(m){return prompt(m+'\n\nEsta acción no se puede deshacer. Escribe BORRAR para confirmar.')==='BORRAR'}
 async function limpiarTodo(b){
-  if(!peligro('Vas a borrar todos los ofrecimientos y todo el Programa, y a reiniciar las estadísticas. Se conservan nombres de capitanes, usuarios, territorios, puntos de encuentro y el registro S-13.'))return;
+  if(!peligro('Vas a borrar todos los ofrecimientos y todo el Programa. Se conservan nombres de capitanes, usuarios, territorios, puntos de encuentro y el registro S-13.'))return;
   b.disabled=true;
   try{
     for(const hoja of ['Inscripciones','Programa']){const r=await llamar('borrarTodo',{hoja});if(!r.ok)throw 0}
-    const r=await llamar('statsReiniciar');if(!r.ok)throw 0;
-    VIS.clear();VIS.add(1);PRG=[];toast('✓ Listo: ofrecimientos, programa y estadísticas limpios');
+    VIS.clear();VIS.add(1);PRG=[];toast('✓ Listo: ofrecimientos y programa limpios');
   }catch(e){toast('No se pudo limpiar todo. Intenta de nuevo.',1)}
   b.disabled=false;
 }
@@ -1274,7 +1294,7 @@ function ppImg(){
     const dias=[];for(let i=0;i<NC;i++){const q=new Date(d);q.setDate(q.getDate()+i);dias.push({k:key(q),n:q.getDate(),w:q.getDay(),en:q.getMonth()==PPM&&q.getFullYear()==PPY})}
     if(dias.some(x=>x.en))semanas.push(dias);
   }
-  const blq=(k,f)=>{const g=(gen.get(k)||{})[f]||[];return g.find(n=>String(n).charAt(0)=='#')};
+  const blq=(k,f)=>{const g=(gen.get(k)||{})[f]||[];return g.find(n=>String(n).charAt(0)=='#')||(new Date(k+'T12:00').getDay()==4&&PPF.indexOf(f)>=3?'#Reunión de Congregación':'')};
   const calc=semanas.map(dias=>PPF.map(f=>Math.max(1,...dias.map(d=>{const g=(gen.get(d.k)||{})[f]||[];return g.filter(n=>String(n).charAt(0)!='#').length}))));
   const HT=132,nota=(()=>{try{return localStorage.pp_nota||''}catch(e){return''}})();
   let H=HT+26;calc.forEach(c=>{H+=HH+8+c.reduce((a,n)=>a+LH+n*RH,0)+GAP});
@@ -1305,7 +1325,9 @@ function ppImg(){
           const y0=pos[i0],y1=pos[i1]+LH+calc[si][i1]*RH,gr=x.createLinearGradient(X,y0,X,y1);gr.addColorStop(0,'#fde8c8');gr.addColorStop(1,'#f9cf94');
           x.fillStyle=gr;x.beginPath();x.roundRect(X+2,y0+2,CW-4,y1-y0-4,10);x.fill();
           x.fillStyle='#7a3f00';x.textAlign='center';x.font='800 20px '+FT;
-          const tx=String(t).slice(1).toUpperCase(),ps=tx.split(' / ');ps.forEach((p,j)=>x.fillText(fit(p,CW-20,20,800),X+CW/2,(y0+y1)/2+7+(j-(ps.length-1)/2)*24));
+          const tx=String(t).slice(1).toUpperCase(),ps=[];
+          tx.split(' / ').forEach(par=>{let l='';par.split(' ').forEach(w=>{const q=l?l+' '+w:w;if(x.measureText(q).width>CW-24&&l){ps.push(l);l=w}else l=q});ps.push(l)});
+          ps.forEach((p,j)=>x.fillText(fit(p,CW-20,20,800),X+CW/2,(y0+y1)/2+7+(j-(ps.length-1)/2)*26));
           i0=i1+1;continue}
         const f=PPF[i0],ys=pos[i0],nm=((gen.get(d.k)||{})[f]||[]).filter(n=>String(n).charAt(0)!='#'),nr=calc[si][i0];
         x.fillStyle='#e3eefa';x.fillRect(X+2,ys,CW-4,LH);x.fillStyle='#1b4f8f';x.textAlign='center';x.fillText(fit(f,CW-12,17,800),X+CW/2,ys+19);
@@ -1442,19 +1464,6 @@ function copiarPrec(){
   const u=new URL('precursor.html?v=2',location.href).href;
   (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('✓ Enlace copiado')).catch(()=>prompt('Copia este enlace:',u));
 }
-async function est(){
-  const box=$('#graf');box.textContent='Cargando…';
-  let P,N,Cf;try{[P,N,Cf]=await Promise.all(['Programa','Nombres','Config'].map(hoja=>llamar('listar',{hoja})))}catch(e){box.textContent='No se pudo cargar.';return}
-  if(![P,N,Cf].every(Array.isArray))return;
-  const ds=(Cf.find(x=>x.clave=='stats_desde')||{}).valor||'',c={},hk=f2(hoy);N.forEach(x=>c[x.nombre]=0);
-  P.forEach(x=>{const n=N.find(y=>y.nombre.trim().toLowerCase()==x.capitan.trim().toLowerCase());if(n&&x.fecha<=hk&&x.fecha>ds)c[n.nombre]++});
-  const L=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),mx=Math.max(1,...L.map(x=>x[1]));
-  box.innerHTML=L.length?L.map(([n,v])=>`<div class="br"><span class="bn">${esc(n)}</span><span class="bb"><i style="width:${v/mx*100}%"></i></span><b>${v}</b></div>`).join(''):'<p>Aún no hay nombres en la lista.</p>';
-}
-async function statsReset(){
-  if(!peligro('Vas a reiniciar las estadísticas a cero (el Programa no se borra).'))return;
-  const r=await llamar('statsReiniciar');if(r.ok)est();else alert('No se pudo reiniciar.');
-}
 async function elegir(b,cancelar){
   b.disabled=true;
   try{
@@ -1466,8 +1475,8 @@ async function elegir(b,cancelar){
 /* Globo rojo en Ofrecimientos: cuántos ofrecimientos de hoy en adelante no están confirmados (solo con usuario) */
 let PIN_T=0;
 async function badge(forzar){
-  const p=$('#pin');
-  if(!U||R=='precursor'||R=='pp'){p.hidden=true;p.textContent='';return}
+  const P2=[...$d.querySelectorAll('.pin')];
+  if(!U||R=='precursor'||R=='pp'){P2.forEach(p=>{p.hidden=true;p.textContent=''});return}
   if(!forzar&&Date.now()-PIN_T<10000)return;
   PIN_T=Date.now();
   try{
@@ -1476,8 +1485,7 @@ async function badge(forzar){
     if(!U||!Array.isArray(I)||!Array.isArray(P))return;
     const conf=new Set(P.filter(x=>String(x.capitan||'').trim()).map(x=>x.fecha+'|'+x.turno+'|'+String(x.capitan).trim())),h0=f2(new Date());
     const n=I.filter(x=>x.fecha>=h0&&!conf.has(x.fecha+'|'+x.turno+'|'+String(x.nombre).trim())).length;
-    p.textContent=n>99?'99+':String(n);p.hidden=!n;
-    p.title=p.ariaLabel=n+(n==1?' ofrecimiento sin confirmar':' ofrecimientos sin confirmar');
+    P2.forEach(p=>{p.textContent=n>99?'99+':String(n);p.hidden=!n;p.title=p.ariaLabel=n+(n==1?' ofrecimiento sin confirmar':' ofrecimientos sin confirmar')});
   }catch(e){}
 }
 setInterval(()=>{if(U&&!$d.hidden)badge(true)},90000);
