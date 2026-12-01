@@ -369,7 +369,7 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
       <div id="ppp" hidden>
         <p><input id="ppnota" type="text" placeholder="Nota al pie (opcional)" maxlength="160" aria-label="Nota al pie" style="width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
         <p id="ppimpw" style="margin:0 0 8px" hidden><button class="s" onclick="ppImportar(this)">Cargar programa de diciembre (de la foto)</button></p>
-        <img id="ppimg" alt="Programa del mes" style="width:100%;border:1px solid var(--bd);border-radius:12px;display:block">
+        <div id="ppimgs"></div>
         <p><button onclick="ppCompartir(this)">Compartir programa por WhatsApp</button></p>
       </div>
     </div>
@@ -1327,7 +1327,10 @@ async function ppBloquear(b){
   b.disabled=false;
 }
 /* Programa mensual: una tabla por semana (lunes a viernes; sábado y domingo solo si hay gente confirmada) */
-function ppImg(){
+const ppN=()=>{let n=0,ini=new Date(PPY,PPM,1);ini.setDate(ini.getDate()-((ini.getDay()+6)%7));for(let d=new Date(ini);d<=new Date(PPY,PPM+1,0);d.setDate(d.getDate()+7))n++;return n};
+// Si el mes tiene más de 3 semanas, se divide en dos imágenes: así WhatsApp no las achica y la letra se ve nítida.
+async function ppImgs(){const n=ppN()>3?2:1,o=[];for(let i=0;i<n;i++)o.push(await ppImg(i,n));return o}
+function ppImg(pi=0,pn=1){
   const L=PP.filter(x=>x.aprobado=='si'&&x.fecha.startsWith(ppPre())),FT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',E=2;
   const fin=L.some(r=>{const w=new Date(r.fecha+'T12:00').getDay();return w==0||w==6}),NC=fin?7:5,W=fin?1200:1000,PAD=20,CW=(W-PAD*2)/NC;
   const gen=new Map();L.forEach(r=>{const m=gen.get(r.fecha)||{};const a=(m[r.franja]??=[]);a.push(r.nombre);if(r.acompanante&&!ppBl(r))a.push(r.acompanante);gen.set(r.fecha,m)});
@@ -1338,9 +1341,10 @@ function ppImg(){
     const dias=[];for(let i=0;i<NC;i++){const q=new Date(d);q.setDate(q.getDate()+i);dias.push({k:key(q),n:q.getDate(),w:q.getDay(),en:q.getMonth()==PPM&&q.getFullYear()==PPY})}
     if(dias.some(x=>x.en))semanas.push(dias);
   }
+  if(pn>1){const m=Math.ceil(semanas.length/2);if(pi==0)semanas.splice(m);else semanas.splice(0,m)}
   const blq=(k,f)=>{const g=(gen.get(k)||{})[f]||[];return g.find(n=>String(n).charAt(0)=='#')||(new Date(k+'T12:00').getDay()==4&&PPF.indexOf(f)>=3?'#Reunión de Congregación':'')};
   const calc=semanas.map(dias=>PPF.map(f=>Math.max(1,...dias.map(d=>{const g=(gen.get(d.k)||{})[f]||[];return g.filter(n=>String(n).charAt(0)!='#').length}))));
-  const HT=92,nota=(()=>{try{return localStorage.pp_nota||''}catch(e){return''}})();
+  const HT=92,nota=pi<pn-1?'':(()=>{try{return localStorage.pp_nota||''}catch(e){return''}})();
   let H=HT+18;calc.forEach(c=>{H+=HH+8+c.reduce((a,n)=>a+LH+n*RH,0)+GAP});
   H+=(nota?78:0)+44;
   const c=$d.createElement('canvas'),x=c.getContext('2d');c.width=W*E;c.height=H*E;x.scale(E,E);
@@ -1348,7 +1352,7 @@ function ppImg(){
   const g=x.createLinearGradient(0,0,W,HT);g.addColorStop(0,'#102f55');g.addColorStop(.6,'#1b4f8f');g.addColorStop(1,'#3d8fd6');
   x.fillStyle=g;x.fillRect(0,0,W,HT);x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(W-50,0,150,0,7);x.fill();
   x.fillStyle='#fff';x.textAlign='center';x.font='800 38px '+FT;x.fillText('PREDICACIÓN PÚBLICA',W/2,46);
-  x.font='600 24px '+FT;x.fillText(MESES[PPM]+' '+PPY,W/2,76);x.fillStyle='#f4d03f';x.fillRect(W/2-40,HT-10,80,5);
+  x.font='600 24px '+FT;x.fillText(MESES[PPM]+' '+PPY+(pn>1?'  ·  '+(pi+1)+' de '+pn:''),W/2,76);x.fillStyle='#f4d03f';x.fillRect(W/2-40,HT-7,80,4);
   const fit=(t,w,px,peso)=>{let p=px;x.font=peso+' '+p+'px '+FT;while(x.measureText(t).width>w&&p>10){p--;x.font=peso+' '+p+'px '+FT}if(x.measureText(t).width>w){while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);t+='…'}return t};
   let y=HT+18;
   semanas.forEach((dias,si)=>{
@@ -1389,9 +1393,9 @@ function ppImg(){
   x.fillStyle='#1b4f8f';x.textAlign='center';x.font='italic 700 20px '+FT;x.fillText('Congregación Collico',W/2,H-18);
   return new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(new Error('png')),'image/png'));
 }
-let PPU_='';
+let PPU_=[];
 async function ppPrev(){
-  try{const b=await ppImg();if(PPU_)URL.revokeObjectURL(PPU_);PPU_=URL.createObjectURL(b);$('#ppimg').src=PPU_}catch(e){toast('No se pudo crear la vista previa.',1)}
+  try{const bs=await ppImgs();(PPU_||[]).forEach(u=>URL.revokeObjectURL(u));PPU_=bs.map(b=>URL.createObjectURL(b));$('#ppimgs').innerHTML=PPU_.map(u=>`<img src="${u}" alt="Programa del mes" style="width:100%;border:1px solid var(--bd);border-radius:12px;display:block;margin-bottom:10px">`).join('')}catch(e){toast('No se pudo crear la vista previa.',1)}
 }
 $d.addEventListener('input',e=>{if(e.target.id=='ppnota'){try{localStorage.pp_nota=e.target.value}catch(x){}clearTimeout(ppT);ppT=setTimeout(ppPrev,400)}});
 let ppT;
@@ -1399,11 +1403,11 @@ async function ppCompartir(btn){
   if(!PP.some(x=>x.aprobado=='si'&&!ppBl(x)&&x.fecha.startsWith(ppPre())))return toast('No hay horarios confirmados este mes.',1);
   btn.disabled=true;
   try{
-    const blob=await ppImg(),f=new File([blob],'predicacion-publica.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){
-      try{await navigator.share({files:[f],title:'Predicación Pública'});btn.disabled=false;return}catch(e){if(e.name=='AbortError'){btn.disabled=false;return}}
+    const bs=await ppImgs(),fs=bs.map((b,i)=>new File([b],'predicacion-publica'+(bs.length>1?'-'+(i+1):'')+'.png',{type:'image/png'}));
+    if(navigator.canShare&&navigator.canShare({files:fs})){
+      try{await navigator.share({files:fs,title:'Predicación Pública'});btn.disabled=false;return}catch(e){if(e.name=='AbortError'){btn.disabled=false;return}}
     }
-    const a=$d.createElement('a');a.href=URL.createObjectURL(blob);a.download='predicacion-publica.png';$d.body.appendChild(a);a.click();a.remove();
+    for(const [i,b] of bs.entries()){const a=$d.createElement('a');a.href=URL.createObjectURL(b);a.download='predicacion-publica'+(bs.length>1?'-'+(i+1):'')+'.png';$d.body.appendChild(a);a.click();a.remove();await new Promise(z=>setTimeout(z,300))}
     toast('Imagen guardada. Adjúntala en WhatsApp.');window.open('https://wa.me/','_blank');
   }catch(e){toast('No se pudo crear la imagen.',1)}
   btn.disabled=false;
