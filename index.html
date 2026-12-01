@@ -1328,8 +1328,8 @@ async function ppBloquear(b){
 }
 /* Programa mensual: una tabla por semana (lunes a viernes; sábado y domingo solo si hay gente confirmada) */
 const ppN=()=>{let n=0,ini=new Date(PPY,PPM,1);ini.setDate(ini.getDate()-((ini.getDay()+6)%7));for(let d=new Date(ini);d<=new Date(PPY,PPM+1,0);d.setDate(d.getDate()+7))n++;return n};
-// Si el mes tiene más de 3 semanas, se divide en dos imágenes: así WhatsApp no las achica y la letra se ve nítida.
-async function ppImgs(){const n=ppN()>3?2:1,o=[];for(let i=0;i<n;i++)o.push(await ppImg(i,n));return o}
+// El programa siempre sale en una sola imagen (y en una sola página en el PDF).
+async function ppImgs(){const n=1,o=[];for(let i=0;i<n;i++)o.push(await ppImg(i,n));return o}
 function ppImg(pi=0,pn=1,E=2,fmt='png'){
   const L=PP.filter(x=>x.aprobado=='si'&&x.fecha.startsWith(ppPre())),FT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   const fin=L.some(r=>{const w=new Date(r.fecha+'T12:00').getDay();return w==0||w==6}),NC=fin?7:5,W=fin?1200:1000,PAD=20,CW=(W-PAD*2)/NC;
@@ -1401,7 +1401,7 @@ $d.addEventListener('input',e=>{if(e.target.id=='ppnota'){try{localStorage.pp_no
 let ppT;
 /* PDF sin librerías: una página por imagen, con la imagen en alta resolución (se puede ampliar sin perder nitidez). */
 async function ppPdf(){
-  const n=ppN()>3?2:1,im=[];
+  const n=1,im=[];
   for(let i=0;i<n;i++){const b=await ppImg(i,n,3,'jpg');im.push({u:new Uint8Array(await b.arrayBuffer()),w:b.w,h:b.h})}
   const enc=new TextEncoder(),parts=[],off=[];let len=0;
   const push=u=>{parts.push(u);len+=u.length},str=t=>push(enc.encode(t));
