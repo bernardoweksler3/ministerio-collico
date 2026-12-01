@@ -370,7 +370,7 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
         <p><input id="ppnota" type="text" placeholder="Nota al pie (opcional)" maxlength="160" aria-label="Nota al pie" style="width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
         <p id="ppimpw" style="margin:0 0 8px" hidden><button class="s" onclick="ppImportar(this)">Cargar programa de diciembre (de la foto)</button></p>
         <div id="ppimgs"></div>
-        <p><button onclick="ppCompartir(this)">Compartir programa por WhatsApp</button></p>
+        <p><button onclick="ppCompartir(this)">Compartir programa por WhatsApp</button> <button class="s" onclick="ppCompartirPdf(this)">Compartir en PDF</button></p>
       </div>
     </div>
   </div>
@@ -1330,8 +1330,8 @@ async function ppBloquear(b){
 const ppN=()=>{let n=0,ini=new Date(PPY,PPM,1);ini.setDate(ini.getDate()-((ini.getDay()+6)%7));for(let d=new Date(ini);d<=new Date(PPY,PPM+1,0);d.setDate(d.getDate()+7))n++;return n};
 // Si el mes tiene más de 3 semanas, se divide en dos imágenes: así WhatsApp no las achica y la letra se ve nítida.
 async function ppImgs(){const n=ppN()>3?2:1,o=[];for(let i=0;i<n;i++)o.push(await ppImg(i,n));return o}
-function ppImg(pi=0,pn=1){
-  const L=PP.filter(x=>x.aprobado=='si'&&x.fecha.startsWith(ppPre())),FT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',E=2;
+function ppImg(pi=0,pn=1,E=2,fmt='png'){
+  const L=PP.filter(x=>x.aprobado=='si'&&x.fecha.startsWith(ppPre())),FT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
   const fin=L.some(r=>{const w=new Date(r.fecha+'T12:00').getDay();return w==0||w==6}),NC=fin?7:5,W=fin?1200:1000,PAD=20,CW=(W-PAD*2)/NC;
   const gen=new Map();L.forEach(r=>{const m=gen.get(r.fecha)||{};const a=(m[r.franja]??=[]);a.push(r.nombre);if(r.acompanante&&!ppBl(r))a.push(r.acompanante);gen.set(r.fecha,m)});
   const RH=22,LH=20,HH=32,GAP=12,ult=new Date(PPY,PPM+1,0).getDate(),semanas=[];
@@ -1391,7 +1391,7 @@ function ppImg(pi=0,pn=1){
     const p=nota.split(' ');let l='',ls=[];p.forEach(w=>{const q=l?l+' '+w:w;x.font='600 17px '+FT;if(x.measureText(q).width>W-PAD*2-40&&l){ls.push(l);l=w}else l=q});ls.push(l);
     ls.slice(0,2).forEach((t,i)=>x.fillText(t,W/2,y+24+i*22-(ls.length>1?7:-3)));y+=78}
   x.fillStyle='#1b4f8f';x.textAlign='center';x.font='italic 700 20px '+FT;x.fillText('Congregación Collico',W/2,H-18);
-  return new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(new Error('png')),'image/png'));
+  return new Promise((ok,mal)=>c.toBlob(b=>{if(!b)return mal(new Error('png'));b.w=c.width;b.h=c.height;ok(b)},fmt=='jpg'?'image/jpeg':'image/png',.95));
 }
 let PPU_=[];
 async function ppPrev(){
@@ -1399,6 +1399,41 @@ async function ppPrev(){
 }
 $d.addEventListener('input',e=>{if(e.target.id=='ppnota'){try{localStorage.pp_nota=e.target.value}catch(x){}clearTimeout(ppT);ppT=setTimeout(ppPrev,400)}});
 let ppT;
+/* PDF sin librerías: una página por imagen, con la imagen en alta resolución (se puede ampliar sin perder nitidez). */
+async function ppPdf(){
+  const n=ppN()>3?2:1,im=[];
+  for(let i=0;i<n;i++){const b=await ppImg(i,n,3,'jpg');im.push({u:new Uint8Array(await b.arrayBuffer()),w:b.w,h:b.h})}
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const push=u=>{parts.push(u);len+=u.length},str=t=>push(enc.encode(t));
+  const obj=(id,f)=>{off[id]=len;str(id+' 0 obj\n');f();str('endobj\n')};
+  str('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  obj(1,()=>str('<< /Type /Catalog /Pages 2 0 R >>\n'));
+  obj(2,()=>str('<< /Type /Pages /Count '+n+' /Kids ['+im.map((_,k)=>(3+3*k)+' 0 R').join(' ')+'] >>\n'));
+  im.forEach((g,k)=>{
+    const PW=595,PH=Math.round(PW*g.h/g.w),p=3+3*k,c=4+3*k,m=5+3*k,cont='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+    obj(p,()=>str('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 '+m+' 0 R >> >> /Contents '+c+' 0 R >>\n'));
+    obj(c,()=>str('<< /Length '+cont.length+' >>\nstream\n'+cont+'\nendstream\n'));
+    obj(m,()=>{str('<< /Type /XObject /Subtype /Image /Width '+g.w+' /Height '+g.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+g.u.length+' >>\nstream\n');push(g.u);str('\nendstream\n')});
+  });
+  const total=3+3*n,xr=len;
+  str('xref\n0 '+total+'\n0000000000 65535 f \n');
+  for(let i=1;i<total;i++)str(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  str('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function ppCompartirPdf(btn){
+  if(!PP.some(x=>x.aprobado=='si'&&!ppBl(x)&&x.fecha.startsWith(ppPre())))return toast('No hay horarios confirmados este mes.',1);
+  btn.disabled=true;toast('Preparando PDF…');
+  try{
+    const blob=await ppPdf(),nom='predicacion-publica-'+MESES[PPM].toLowerCase()+'-'+PPY+'.pdf',f=new File([blob],nom,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:'Predicación Pública'});btn.disabled=false;return}catch(e){if(e.name=='AbortError'){btn.disabled=false;return}}
+    }
+    const a=$d.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;$d.body.appendChild(a);a.click();a.remove();
+    toast('PDF guardado. Adjúntalo en WhatsApp.');
+  }catch(e){toast('No se pudo crear el PDF.',1)}
+  btn.disabled=false;
+}
 async function ppCompartir(btn){
   if(!PP.some(x=>x.aprobado=='si'&&!ppBl(x)&&x.fecha.startsWith(ppPre())))return toast('No hay horarios confirmados este mes.',1);
   btn.disabled=true;
