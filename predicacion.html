@@ -63,8 +63,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #e0a100;outline-offs
 .cal .d{position:relative}
 .cal .d.v{background:var(--v);color:#fff}
 .cal .d.w{background:var(--w);color:#fff}
-.cal .d.sec{color:#17212a;background-origin:border-box;background-repeat:no-repeat}
-.cal .d.sec .n{background:var(--pill);border-radius:6px;padding:0 5px}
+.cal .d.a{background:var(--a);color:#17212a}
 .cal .d.mine:after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 2px var(--card)}
 .cal .d.p{background:transparent;border:1px dashed var(--bd);color:var(--mu)}
 .cal .d.on{border-color:var(--tx);font-weight:800}
@@ -101,7 +100,7 @@ details.mw>summary{cursor:pointer;font-weight:700;font-size:17px;color:var(--az)
   <label for="nombre">Nombre</label><select id="nombre"></select>
   <div class="nav"><button class="s" id="ant" aria-label="Mes anterior">‹</button><h2 id="cmes"></h2><button class="s" id="sig" aria-label="Mes siguiente">›</button></div>
   <div id="cal" class="cal"></div>
-  <p class="ley"><span><i class="sw a"></i>Horarios disponibles</span><span><i class="sw v"></i>Día completo</span><span><i class="sw g"></i>Libre</span><span><i class="sw w"></i>Sin turnos</span><span><i class="sw me"></i>Tus turnos</span></p>
+  <p class="ley"><span><i class="sw a"></i>Horarios disponibles</span><span><i class="sw v"></i>Día completo</span></p>
   <p id="resumen"></p>
   <div id="hd"></div>
   <p><button id="env">Enviar disponibilidad</button></p>
@@ -147,10 +146,7 @@ function cal(){
     if(pas)cls='p';
     else if(!act.length)cls='w';
     else if(act.every(i=>dp(k,i).n>=CUPOS))cls='v';
-    else if(act.some(i=>dp(k,i).n>=1)){
-      cls='sec';const N=act.length;
-      st=` style="background-image:linear-gradient(to bottom,${act.map((i,j)=>`${dp(k,i).n>=1?'var(--a)':'var(--g)'} ${j*100/N}% ${(j+1)*100/N}%`).join(',')})"`;
-    }
+    else if(act.some(i=>dp(k,i).n>=1))cls='a';
     h+=`<button class="d ${cls}${S[k]?' on':''}${mine&&!pas?' mine':''}"${st} ${pas||cls=='w'?'disabled':''} data-k="${k}" aria-label="${fechaLarga(k)}"><span class="n">${d}${S[k]?'✓':''}</span></button>`;
   }
   $('#cal').innerHTML=h;
