@@ -535,10 +535,15 @@ async function cpf(b){
 }
 async function listaUsuarios(){
   const w=$('#luw');if(!w||U)return;
-  const r=await llamar('publico').catch(()=>null);
+  try{const c=JSON.parse(localStorage.pubc||'null');if(c&&c.usuarios&&c.usuarios.length)pintaUsu(w,c.usuarios)}catch(e){}
+  const v0=$('#nombre').value||nomGuardado();
+  const r=await llamarUna('publico',v0?{nombre:v0}:{}).catch(()=>null);
   if(!r||!Array.isArray(r.usuarios)||!r.usuarios.length)return;
+  pintaUsu(w,r.usuarios);
+}
+function pintaUsu(w,usuarios){
   const ult=(()=>{try{return localStorage.ult||''}catch(e){return ''}})(),v=$('#lu').value;
-  w.innerHTML=`<select id="lu" autocomplete="username"><option value="">Elige tu usuario</option>${r.usuarios.map(x=>`<option${x==(v||ult)?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+  w.innerHTML=`<select id="lu" autocomplete="username"><option value="">Elige tu usuario</option>${usuarios.map(x=>`<option${x==(v||ult)?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
 }
 async function vacc(){
   $('#msg').textContent=NOTA;NOTA='';
@@ -1083,12 +1088,26 @@ function tomado(k,t){
 }
 let MIS=null;
 const nomGuardado=()=>{try{return localStorage.nom||''}catch(e){return ''}};
-async function pub(){
-  const v0=$('#nombre').value||nomGuardado();
-  try{const r=await llamar('publico',v0?{nombre:v0}:{});NM=r.nombres||[];OC=new Map((r.ocupados||[]).map(x=>[x.fecha+'|'+x.turno,x.capitan]));MIS=Array.isArray(r.mis)?r.mis:null}catch(e){}
+const MEMO=new Map();
+const llamarUna=(a,d)=>{const k=a+JSON.stringify(d||{});if(MEMO.has(k))return MEMO.get(k);const p=llamar(a,d);MEMO.set(k,p);p.then(()=>MEMO.delete(k),()=>MEMO.delete(k));return p};
+function pubAplica(r,v0){
+  NM=r.nombres||[];OC=new Map((r.ocupados||[]).map(x=>[x.fecha+'|'+x.turno,x.capitan]));
   const s=$('#nombre'),v=s.value||(NM.includes(v0)?v0:'');
   s.innerHTML='<option value="">'+(NM.length?'Elige tu nombre':'Aún no hay nombres en la lista')+'</option>'+NM.map(n=>`<option>${esc(n)}</option>`).join('');
   s.value=v;dib();misDib();
+}
+async function pub(){
+  const v0=$('#nombre').value||nomGuardado();
+  // Se muestra al instante lo último que se vio y luego se actualiza.
+  try{const c=JSON.parse(localStorage.pubc||'null');if(c&&c.nombres){pubAplica(c,v0)}}catch(e){}
+  try{
+    const r=await llamarUna('publico',v0?{nombre:v0}:{});
+    if(r&&Array.isArray(r.nombres)){
+      MIS=Array.isArray(r.mis)?r.mis:null;
+      try{const{mis,...c}=r;localStorage.pubc=JSON.stringify(c)}catch(e){}
+      pubAplica(r,v0);
+    }
+  }catch(e){}
 }
 $('#nombre').addEventListener('change',()=>{try{localStorage.nom=$('#nombre').value}catch(e){}pub()});
 function misDib(){

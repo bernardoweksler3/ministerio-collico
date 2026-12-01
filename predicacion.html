@@ -172,20 +172,36 @@ function mis(){
   alto();
 }
 async function cargarDisp(){
-  try{const r=await api('ppDisp',{});if(r.ok){DISP={};(r.disp||[]).forEach(x=>DISP[x.fecha+'|'+x.franja]=x);cal()}}catch(e){}
+  try{const r=await api('ppDisp',{});if(r.ok){DISP={};(r.disp||[]).forEach(x=>DISP[x.fecha+'|'+x.franja]=x);guardaCache();cal()}}catch(e){}
 }
 async function cargarMis(){
   if(!nom()){MIS=[];mis();cal();return}
   try{const r=await api('ppMis',{nombre:nom()});if(r.ok){MIS=r.mis||[];mis();cal()}}catch(e){}
   cargarDisp();
 }
-async function cargarNombres(){
-  try{const r=await api('ppVoluntarios',{});if(r.ok)NM=r.nombres||[]}catch(e){}
+function pintaNombres(){
   let v='';try{v=localStorage.pp_nombre||''}catch(e){}
-  const s=$('#nombre');
+  const s=$('#nombre'),v1=s.value||v;
   s.innerHTML='<option value="">'+(NM.length?'Elige tu nombre':'Aún no hay nombres en la lista')+'</option>'+NM.map(n=>`<option value="${esc(n)}">${esc(UP(n))}</option>`).join('');
-  s.value=NM.includes(v)?v:'';
-  cargarMis();
+  s.value=NM.includes(v1)?v1:'';
+}
+const guardaCache=()=>{try{localStorage.pp_c=JSON.stringify({nm:NM,disp:DISP})}catch(e){}};
+async function cargarNombres(){
+  // Primero se muestra lo último que se vio (al instante) y luego se actualiza con los datos nuevos, todo en paralelo.
+  try{const c=JSON.parse(localStorage.pp_c||'null');if(c&&c.nm&&c.nm.length){NM=c.nm;DISP=c.disp||{};pintaNombres();cal()}}catch(e){}
+  let g='';try{g=localStorage.pp_nombre||''}catch(e){}
+  const [rv,rd,rm]=await Promise.all([
+    api('ppVoluntarios',{}).catch(()=>null),
+    api('ppDisp',{}).catch(()=>null),
+    g?api('ppMis',{nombre:g}).catch(()=>null):Promise.resolve(null)
+  ]);
+  if(rv&&rv.ok)NM=rv.nombres||[];
+  if(rd&&rd.ok){DISP={};(rd.disp||[]).forEach(x=>DISP[x.fecha+'|'+x.franja]=x)}
+  pintaNombres();guardaCache();
+  if(rm&&rm.ok&&nom()==g){MIS=rm.mis||[];mis()}
+  else if(!nom()){MIS=[];mis()}
+  else await cargarMis();
+  cal();
 }
 $('#nombre').addEventListener('change',()=>{try{localStorage.pp_nombre=nom()}catch(e){}dec('');cargarMis()});
 $('#ant').onclick=()=>{M--;if(M<0){M=11;Y--}cal()};
@@ -214,7 +230,7 @@ $('#env').onclick=async()=>{
   }catch(err){dec('No se pudo conectar. Revisa tu internet e intenta de nuevo.','e')}
   b.disabled=false;
 };
-cal();cargarNombres();cargarDisp();
+cal();cargarNombres();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
