@@ -53,6 +53,14 @@ summary{cursor:pointer;font-weight:600;color:var(--az);margin:6px 0}
 .tabs button.on{background:var(--ac);color:#fff}
 .pa{margin-top:14px;border-top:1px solid var(--bd);padding-top:12px}
 .pab{display:flex;gap:8px;flex-wrap:wrap}
+.ppdt{border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:12px 0}
+.ppdt>summary{cursor:pointer;font-weight:800;font-size:17px;padding:4px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.ppdt>summary::-webkit-details-marker{display:none}
+.ppdt>summary:before{content:"▸";display:inline-block;transition:transform .15s;color:var(--mu)}
+.ppdt[open]>summary:before{transform:rotate(90deg)}
+.ppfila{display:flex;align-items:center;gap:8px;padding:9px 4px;border-top:1px solid var(--bd)}
+.ppfila b{flex:1}
+.ppfila button{width:38px;height:38px;padding:0;border-radius:10px;font-size:16px}
 .ppn{display:flex;align-items:center;justify-content:space-between;margin:14px 0}
 .ppd{border:1px solid var(--bd,#d8e2ee);border-radius:14px;padding:12px;margin:10px 0}
 .ppd h4{margin:0 0 8px;font-size:16px}
@@ -294,14 +302,19 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
         <div class="ppa"><input id="ppbt" type="text" list="ppbl" placeholder="Texto, ej. REUNIÓN" maxlength="40" aria-label="Texto del bloqueo"><datalist id="ppbl"><option value="REUNIÓN"><option value="Feriado / Cerrado"></datalist><input id="ppbf" type="date" aria-label="Fecha"><select id="ppbd" aria-label="Desde"></select><select id="ppbh" aria-label="Hasta"></select><button class="s" onclick="ppBloquear(this)">Bloquear</button></div>
       </div>
       <div id="ppv" hidden>
-        <h3 style="margin:16px 0 4px">Voluntarios <small class="mu" id="volc"></small></h3>
-        <p class="mu" style="margin:0 0 8px">Personas que pueden ofrecerse en la app de Predicación Pública.</p>
-        <p><input id="volq" type="text" placeholder="Buscar nombre" aria-label="Buscar nombre" oninput="volDib()" style="width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
-        <div id="lvol"></div>
-        <div class="ppa" style="margin-top:10px"><input id="vola" type="text" placeholder="Agregar voluntario (nombre y apellido)" maxlength="80" aria-label="Nombre del voluntario" style="flex:1 1 200px"><button class="s" onclick="volAgregar(this)">Agregar</button></div>
-        <h3 style="margin:22px 0 4px">Puntos de encuentro</h3>
-        <div id="lpun"></div>
-        <p class="mu" style="font-size:14px">Para cambiar los puntos, usa la pestaña "Puntos de encuentro".</p>
+        <details class="ppdt" id="dvol">
+          <summary>Voluntarios <small class="mu" id="volc"></small></summary>
+          <p class="mu" style="margin:8px 0">Personas que pueden ofrecerse en la app de Predicación Pública.</p>
+          <p><input id="volq" type="text" placeholder="Buscar nombre" aria-label="Buscar nombre" oninput="volDib()" style="width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
+          <div id="lvol"></div>
+          <div class="ppa" style="margin-top:10px"><input id="vola" type="text" placeholder="Agregar voluntario (nombre y apellido)" maxlength="80" aria-label="Nombre del voluntario" style="flex:1 1 200px"><button class="s" onclick="volAgregar(this)">Agregar</button></div>
+        </details>
+        <details class="ppdt" id="dpun">
+          <summary>Puntos del carrito <small class="mu" id="punc"></small></summary>
+          <p class="mu" style="margin:8px 0">Lugares donde se trabaja con el carrito.</p>
+          <div id="lpun"></div>
+          <div class="ppa" style="margin-top:10px"><input id="puna" type="text" placeholder="Agregar punto (ej. UNIMARC)" maxlength="80" aria-label="Nuevo punto del carrito" style="flex:1 1 200px"><button class="s" onclick="punAgregar(this)">Agregar</button></div>
+        </details>
       </div>
       <div id="ppp" hidden>
         <p><input id="ppnota" type="text" placeholder="Nota al pie (opcional)" maxlength="160" aria-label="Nota al pie" style="width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
@@ -1134,21 +1147,26 @@ async function quitar(b){
 }
 addEventListener('message',e=>{if(e.origin==location.origin&&e.data&&e.data.prec)$('#fprec').style.height=e.data.prec+'px'});
 
-/* ---- Voluntarios y puntos (dentro de Predicación Pública) ---- */
-let VOL=[];
+/* ---- Voluntarios y puntos del carrito (dentro de Predicación Pública) ---- */
+let VOL=[],PPUN=[];
 const UP=t=>String(t??'').toLocaleUpperCase('es');
 async function vvol(){
   try{
-    const [L,P]=await Promise.all([llamar('listar',{hoja:'PPVoluntarios'}),llamar('listar',{hoja:'Puntos'})]);
+    const [L,P]=await Promise.all([llamar('listar',{hoja:'PPVoluntarios'}),llamar('listar',{hoja:'PPPuntos'})]);
     if(Array.isArray(L)){VOL=L.map(x=>x.nombre).filter(Boolean).sort((a,b)=>a.localeCompare(b,'es'));volDib()}
-    $('#lpun').innerHTML=Array.isArray(P)&&P.length?P.map(x=>`<div style="padding:8px 4px;border-top:1px solid var(--bd)"><b>${esc(x.nombre)}</b>${x.direccion?`<br><small class="mu">${esc(x.direccion)}</small>`:''}${x.nota?`<br><small class="mu">${esc(x.nota)}</small>`:''}</div>`).join(''):'<p>Aún no hay puntos de encuentro.</p>';
+    if(Array.isArray(P)){PPUN=P.filter(x=>x.nombre).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));punDib()}
   }catch(e){$('#lvol').textContent='No se pudo cargar la lista.'}
 }
 const volN=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const LAPIZ='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 function volDib(){
   const q=volN($('#volq').value.trim()),L=VOL.filter(n=>!q||volN(n).includes(q));
   $('#volc').textContent='('+VOL.length+')';
-  $('#lvol').innerHTML=L.map((n,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--bd)"><span class="mu" style="min-width:28px">${i+1}.</span><b style="flex:1">${esc(UP(n))}</b><button class="s" data-n="${esc(n)}" onclick="volBorrar(this)" aria-label="Quitar a ${esc(n)}">✕</button></div>`).join('')||'<p>No hay resultados.</p>';
+  $('#lvol').innerHTML=L.map((n,i)=>`<div class="ppfila"><span class="mu" style="min-width:28px">${i+1}.</span><b>${esc(UP(n))}</b><button class="s" data-n="${esc(n)}" onclick="volEditar(this)" aria-label="Editar a ${esc(n)}">${LAPIZ}</button><button class="s" data-n="${esc(n)}" onclick="volBorrar(this)" aria-label="Eliminar a ${esc(n)}">✕</button></div>`).join('')||'<p>No hay resultados.</p>';
+}
+function punDib(){
+  $('#punc').textContent='('+PPUN.length+')';
+  $('#lpun').innerHTML=PPUN.map(x=>`<div class="ppfila"><b>${esc(UP(x.nombre))}</b><button class="s" data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="punEditar(this)" aria-label="Editar ${esc(x.nombre)}">${LAPIZ}</button><button class="s" data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="punBorrar(this)" aria-label="Eliminar ${esc(x.nombre)}">✕</button></div>`).join('')||'<p>Aún no hay puntos.</p>';
 }
 async function volAgregar(b){
   const n=UP($('#vola').value.trim());if(n.length<3||n.charAt(0)=='#')return toast('Escribe el nombre completo.',1);
@@ -1156,9 +1174,35 @@ async function volAgregar(b){
   try{await llamar('ppVolAgregar',{nombre:n});$('#vola').value='';toast('Voluntario agregado.');await vvol()}catch(e){toast('No se pudo agregar.',1)}
   b.disabled=false;
 }
+async function volEditar(b){
+  const n=prompt('Editar nombre del voluntario:',UP(b.dataset.n));if(n===null)return;
+  const m=UP(n.trim());if(m.length<3||m.charAt(0)=='#')return toast('Escribe el nombre completo.',1);
+  if(m==UP(b.dataset.n))return;
+  b.disabled=true;
+  try{const r=await llamar('ppVolEditar',{nombre:b.dataset.n,nuevo:m});if(r&&r.error=='repetido')toast('Ya existe un voluntario con ese nombre.',1);else{toast('Nombre actualizado.');await vvol()}}catch(e){toast('No se pudo editar.',1)}
+  b.disabled=false;
+}
 async function volBorrar(b){
-  if(!confirm('¿Quitar a '+b.dataset.n+' de la lista de voluntarios?'))return;
+  if(!confirm('¿Eliminar a '+UP(b.dataset.n)+' de la lista de voluntarios?'))return;
   b.disabled=true;await llamar('ppVolBorrar',{nombre:b.dataset.n});vvol();
+}
+async function punAgregar(b){
+  const n=UP($('#puna').value.trim());if(n.length<2)return toast('Escribe el nombre del punto.',1);
+  b.disabled=true;
+  try{await llamar('ppPunAgregar',{nombre:n});$('#puna').value='';toast('Punto agregado.');await vvol()}catch(e){toast('No se pudo agregar.',1)}
+  b.disabled=false;
+}
+async function punEditar(b){
+  const n=prompt('Editar nombre del punto:',UP(b.dataset.n));if(n===null)return;
+  const m=UP(n.trim());if(m.length<2)return toast('Escribe el nombre del punto.',1);
+  if(m==UP(b.dataset.n))return;
+  b.disabled=true;
+  try{const r=await llamar('ppPunEditar',{id:b.dataset.id,nombre:m});if(r&&r.error=='repetido')toast('Ya existe un punto con ese nombre.',1);else{toast('Punto actualizado.');await vvol()}}catch(e){toast('No se pudo editar.',1)}
+  b.disabled=false;
+}
+async function punBorrar(b){
+  if(!confirm('¿Eliminar el punto '+UP(b.dataset.n)+'?'))return;
+  b.disabled=true;await llamar('ppPunBorrar',{id:b.dataset.id});vvol();
 }
 /* ---- Predicación Pública ---- */
 const PPF=['8:30 a 10:00','12:30 a 14:30','14:30 a 16:30','16:30 a 18:30','18:30 a 20:30'];
