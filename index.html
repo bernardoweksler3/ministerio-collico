@@ -1264,18 +1264,25 @@ function ppDib(){
   const L=PP.filter(x=>x.fecha.startsWith(ppPre())),dias=[...new Set(L.map(x=>x.fecha))].sort();
   $('#ppl').innerHTML=dias.map(f=>`<div class="ppd"><h4>${esc(fechaLarga(f))}</h4>`+PPF.map(h=>{
     const g=L.filter(x=>x.fecha==f&&x.franja==h);if(!g.length)return'';
-    return `<div class="ppf"><b>${h}</b>`+g.map(x=>ppBl(x)
+    const cf=g.filter(x=>x.aprobado=='si'&&!ppBl(x)).reduce((n,x)=>n+1+(x.acompanante?1:0),0),hay=g.some(x=>!ppBl(x));
+    return `<div class="ppf"><b>${h}${hay?`<br><small class="mu">${cf}/2 confirmados</small>`:''}</b>`+g.map(x=>ppBl(x)
       ?`<span class="ppc bl"><span style="padding:5px 10px">${esc(String(x.nombre).slice(1))}</span><button data-id="${esc(x.id)}" data-n="${esc(String(x.nombre).slice(1))}" onclick="ppBorrar(this)" aria-label="Quitar bloqueo">✕</button></span>`
       :`<span class="ppc${x.aprobado=='si'?' ok':''}"><button data-id="${esc(x.id)}" data-v="${x.aprobado=='si'?'':'si'}" onclick="ppAprobar(this)" aria-label="${x.aprobado=='si'?'Quitar confirmación de ':'Confirmar a '}${esc(x.nombre)}${x.acompanante?' y '+esc(x.acompanante):''}">${x.aprobado=='si'?'✓ ':''}${esc(UP(x.nombre))}${x.acompanante?' + '+esc(UP(x.acompanante)):''}</button><button data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="ppBorrar(this)" aria-label="Eliminar a ${esc(x.nombre)}">✕</button></span>`).join('')+'</div>';
   }).join('')+'</div>').join('')||'<p>No hay ofrecimientos este mes.</p>';
 }
-async function ppAprobar(b){b.disabled=true;await llamar('ppAprobar',{id:b.dataset.id,valor:b.dataset.v});ppCarga()}
+async function ppAprobar(b){
+  b.disabled=true;
+  try{const r=await llamar('ppAprobar',{id:b.dataset.id,valor:b.dataset.v});
+    if(r&&r.error=='cupo')toast('Ese horario ya tiene 2 personas confirmadas. Quita a una primero.',1);
+    else if(r&&r.error=='repetido')toast('Esa persona ya está confirmada en ese horario.',1)}catch(e){toast('No se pudo guardar.',1)}
+  ppCarga();
+}
 async function ppBorrar(b){if(!confirm('¿Eliminar "'+b.dataset.n+'" de este horario?'))return;b.disabled=true;await llamar('ppBorrar',{id:b.dataset.id});ppCarga()}
 async function ppAgregar(b){
   const n=$('#ppan').value.trim(),f=$('#ppaf').value,h=$('#ppah').value;
   if(n.length<3||n.charAt(0)=='#'||!f)return toast('Escribe el nombre y elige la fecha.',1);
   b.disabled=true;
-  try{await llamar('ppAgregar',{nombre:n,fecha:f,franja:h,acomp:$('#ppac').value});$('#ppan').value='';$('#ppac').value='';toast('Agregado y confirmado.');await ppCarga()}catch(e){toast('No se pudo agregar.',1)}
+  try{const r=await llamar('ppAgregar',{nombre:n,fecha:f,franja:h,acomp:$('#ppac').value});if(r&&r.error=='cupo'){toast('Ese horario ya tiene 2 personas confirmadas.',1)}else if(r&&r.error=='jueves'){toast('Los jueves desde las 16:30 es la Reunión de Congregación.',1)}else{$('#ppan').value='';$('#ppac').value='';toast('Agregado y confirmado.');await ppCarga()}}catch(e){toast('No se pudo agregar.',1)}
   b.disabled=false;
 }
 async function ppBloquear(b){

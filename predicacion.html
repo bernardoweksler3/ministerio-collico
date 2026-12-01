@@ -97,7 +97,7 @@ details.mw>summary{cursor:pointer;font-weight:700;font-size:17px;color:var(--az)
 <main>
 <section>
   <h2>Disponibilidad para la predicación pública</h2>
-  <div class="aviso"><b>¿Cómo funciona?</b><ol><li>Elige tu nombre.</li><li>Toca en el calendario los días en que puedes participar.</li><li>Elige los horarios de cada día. Si quieres, agrega un <b>acompañante</b> de la lista.</li><li>Pulsa <b>Enviar disponibilidad</b>. Abajo ves tus turnos y si están confirmados o pendientes.</li></ol><small>Los jueves, desde las 16:30, hay Reunión de Congregación.</small></div>
+  <div class="aviso"><b>¿Cómo funciona?</b><ol><li>Elige tu nombre.</li><li>Toca en el calendario los días en que puedes participar.</li><li>Elige los horarios de cada día. Si quieres, agrega un <b>acompañante</b> de la lista.</li><li>Pulsa <b>Enviar disponibilidad</b>. Abajo ves tus turnos y si están confirmados o pendientes.</li></ol><small>Varias personas pueden ofrecerse para el mismo horario: el comité elige a la pareja y recién ahí el horario se pinta de amarillo en el calendario.</small><small>Los jueves, desde las 16:30, hay Reunión de Congregación.</small></div>
   <label for="nombre">Nombre</label><select id="nombre"></select>
   <div class="nav"><button class="s" id="ant" aria-label="Mes anterior">‹</button><h2 id="cmes"></h2><button class="s" id="sig" aria-label="Mes siguiente">›</button></div>
   <div id="cal" class="cal"></div>
@@ -160,8 +160,8 @@ function cal(){
     const chips=FR.map((f,i)=>{
       const c=cerrada(k,i),ya=enviado(k,f),lib=CUPOS-dp(k,i).n,full=!c&&!ya&&lib<=0,sel=S[k].has(f);
       if(sel&&!c&&!ya&&lib>=2)ac+=`<div class="ac"><span>${f}: agregar acompañante (opcional)</span><select data-k="${k}" data-f="${f}" aria-label="Acompañante para ${f}"><option value="">Sin acompañante</option>${NM.filter(x=>x!=nom()).map(x=>`<option value="${esc(x)}"${AC[k+'|'+f]==x?' selected':''}>${esc(UP(x))}</option>`).join('')}</select></div>`;
-      else if(sel&&!c&&!ya&&lib==1)ac+=`<div class="ac"><span>${f}: queda 1 lugar, irás con quien ya está anotado.</span></div>`;
-      return `<button class="ch${sel?' on':''}${c?' re':ya?' ya':''}" ${c||ya||full?'disabled':''} data-k="${k}" data-f="${f}">${f}${c?' ('+(dp(k,i).b||'Reunión')+')':ya?' (ya enviado)':full?' (completo)':dp(k,i).n==1?' (1 de 2)':''}</button>`}).join('');
+      else if(sel&&!c&&!ya&&lib==1)ac+=`<div class="ac"><span>${f}: queda 1 lugar por confirmar.</span></div>`;
+      return `<button class="ch${sel?' on':''}${c?' re':ya?' ya':''}" ${c||ya||full?'disabled':''} data-k="${k}" data-f="${f}">${f}${c?' ('+(dp(k,i).b||'Reunión')+')':ya?' (ya enviado)':full?' (completo)':dp(k,i).n==1?' (queda 1 lugar)':''}</button>`}).join('');
     return `<div class="tn"><b style="min-width:110px">${new Date(k+'T12:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'})}</b><span class="chips">${chips}</span>${ac}</div>`}).join(''):'';
   alto();
 }
