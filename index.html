@@ -236,7 +236,11 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
 
 <section id="ofr" hidden>
   <h1>Ofrecimientos</h1>
-  <p class="mu">Personas que se ofrecieron como capitanes, de hoy en adelante. Elige quién será capitán de cada horario.</p>
+  <p class="mu">Personas que se ofrecieron como capitanes, de hoy en adelante. Elige quién será capitán de cada horario; al elegirlo, pasa a «Registros aceptados».</p>
+  <div class="pab" role="group" aria-label="Ofrecimientos">
+    <button class="s on" id="ov1" onclick="ofVer('p')">Pendientes</button>
+    <button class="s" id="ov2" onclick="ofVer('a')">Registros aceptados</button>
+  </div>
   <div id="lofr"></div>
   <p class="so" hidden><button class="pel" onclick="borrarTodo('Inscripciones','todos los ofrecimientos')">Borrar todo</button></p>
 </section>
@@ -1048,6 +1052,8 @@ async function enviar(){
   }catch(x){o.textContent='No se pudo enviar. Revisa tu internet e intenta de nuevo.'}
   b.disabled=false;
 }
+let OFV='p';
+function ofVer(v){OFV=v;cap()}
 async function cap(){
   const a=$('#lofr');a.innerHTML='';if(!U)return;
   try{
@@ -1055,14 +1061,18 @@ async function cap(){
     if(!Array.isArray(I))return;
     const cd=(f,t)=>((P.find(x=>x.fecha==f&&x.turno==t)||{}).capitan||'').trim();
     const vs=new Set(),g={};I.filter(x=>{const q=x.fecha+'|'+x.turno+'|'+x.nombre;return x.fecha>=f2(hoy)&&turnos(x.fecha).includes(x.turno)&&!vs.has(q)&&vs.add(q)}).forEach(x=>((g[x.fecha]??={})[x.turno]??=[]).push(x));
-    const fs=Object.keys(g).sort();
-    const tot=fs.reduce((s,f)=>s+Object.values(g[f]).reduce((q,l)=>q+l.length,0),0);
-    a.innerHTML=(tot?`<p class="mu">${tot} ofrecimiento${tot>1?'s':''} en ${fs.length} día${fs.length>1?'s':''}.</p>`:'')+(fs.map((f,i)=>`<div class="fd c${i%2}"><h3>${fechaLarga(f)}</h3>`+Object.keys(g[f]).sort().map(t=>{
+    const fs=Object.keys(g).sort(),ver=OFV=='a',res=(f,t)=>!!cd(f,t);
+    let np=0,na=0;fs.forEach(f=>Object.keys(g[f]).forEach(t=>res(f,t)?na++:np++));
+    $('#ov1').textContent='Pendientes'+(np?` (${np})`:'');$('#ov2').textContent='Registros aceptados'+(na?` (${na})`:'');
+    $('#ov1').classList.toggle('on',!ver);$('#ov2').classList.toggle('on',ver);
+    const fv=fs.filter(f=>Object.keys(g[f]).some(t=>res(f,t)==ver));
+    const tot=fv.reduce((s,f)=>s+Object.keys(g[f]).filter(t=>res(f,t)==ver).reduce((q,t)=>q+g[f][t].length,0),0);
+    a.innerHTML=(tot?`<p class="mu">${tot} ofrecimiento${tot>1?'s':''} en ${fv.length} día${fv.length>1?'s':''}.</p>`:'')+(fv.map((f,i)=>`<div class="fd c${i%2}"><h3>${fechaLarga(f)}</h3>`+Object.keys(g[f]).sort().filter(t=>res(f,t)==ver).map(t=>{
       const cp=cd(f,t),o=t=='18:00'?'19:00':t=='19:00'?'18:00':'',cub=!cp&&o&&turnos(f)===SEM&&cd(f,o);
       return `<div class="tn"><b>${t}</b><span>${cp?'Capitán: '+esc(cp):cub?'Ya hay capitán en el otro horario de la tarde':'Sin capitán'}</span>${cp?`<button class="s" data-f="${f}" data-t="${t}" onclick="elegir(this,1)">Cancelar elección</button>`:''}</div>`+
         g[f][t].map(x=>{const d=`data-f="${f}" data-t="${t}" data-n="${esc(x.nombre)}"`;
           return `<div class="tn of"><span class="nm">${esc(x.nombre)}</span><span class="md">${esc(String(x.modalidad||'').replace('Casa en casa','Casa').replace('Por Zoom','Zoom'))}</span><span class="ac">`+(cp==x.nombre?'<span>✓ Elegido</span>':(cp||cub?'':`<button ${d} onclick="elegir(this)">Elegir capitán</button>`)+`<button class="s" ${d} aria-label="Eliminar ofrecimiento" title="Eliminar ofrecimiento" onclick="quitar(this)">🗑</button>`)+'</span></div>'}).join('');
-    }).join('')+'</div>').join('')||'<p>No hay ofrecimientos desde hoy en adelante.</p>');
+    }).join('')+'</div>').join('')||`<p>${ver?'Aún no hay registros aceptados.':'No hay ofrecimientos pendientes.'}</p>`);
   }catch(e){a.textContent='No se pudo cargar la lista.'}
 }
 async function quitar(b){
