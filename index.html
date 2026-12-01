@@ -74,7 +74,13 @@ summary{cursor:pointer;font-weight:600;color:var(--az);margin:6px 0}
 .dec button.no:hover,.dec button.no.on{background:var(--pel);border-color:var(--pel);color:#fff}
 .pr.rech .pn b{text-decoration:line-through;opacity:.6}
 .pr.rech .pn small{opacity:.6}
+.tabs button[data-v=cap]{background:#3a7bd5;color:#fff}
+.tabs button[data-v=cap].on{background:#1f5bb0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.tabs button[data-v=pp]{background:#f4c430;color:#3a2f00}
+.tabs button[data-v=pp].on{background:#e0a800;color:#2b2200;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .tabs button[data-v=prec]{background:#3f9d6f;color:#fff}
+#ppg .pab button.on{background:#1b4f8f;border-color:#1b4f8f;color:#fff}
+.ppc.bl{background:#fde8c8;border-color:#f0b765;color:#7a3f00;font-weight:700}
 .tabs button[data-v=prec].on{background:#2a7f55;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 .pin{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:7px;border-radius:10px;background:#e53935;color:#fff;font-size:11.5px;font-weight:700;line-height:1;vertical-align:1px;box-shadow:0 0 0 2px var(--card)}
 .tabs button.on .pin{box-shadow:0 0 0 2px var(--ac)}
@@ -220,8 +226,8 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
 <main>
 <nav class="tabs">
   <button data-v="cap" onclick="ir('cap')">Capitanes de Grupo</button>
-  <button data-v="prec" onclick="ir('prec')">Precursorado Auxiliar</button>
   <button data-v="pp" onclick="ir('pp')">Predicación Pública</button>
+  <button data-v="prec" onclick="ir('prec')">Precursorado Auxiliar</button>
   <button data-v="ofr" onclick="ir('ofr')">Ofrecimientos<span class="pin" id="pin" hidden></span></button>
   <button data-v="pto" onclick="ir('pto')">Puntos de encuentro</button>
   <button data-v="ter" onclick="ir('ter')">Territorios</button>
@@ -276,13 +282,22 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
   <iframe id="fpp" title="Predicación Pública" style="width:100%;height:640px;border:0;display:block" loading="lazy"></iframe>
   <p class="aup" hidden style="margin:12px 0 0"><button class="s" onclick="copiarPP()">Copiar enlace</button></p>
   <div class="pa">
-    <div class="pab"><button class="s" id="ppb" onclick="ppVer()">Gestionar disponibilidad (Comité)</button></div>
+    <div class="pab"><button class="s" id="ppb" onclick="ppVer()">Gestionar Programa</button></div>
     <div id="ppg" hidden>
+      <div class="pab" style="margin-top:12px"><button class="s on" id="pps1" onclick="ppSub('o')">Ofrecimientos</button><button class="s" id="pps2" onclick="ppSub('p')">Programa</button></div>
       <div class="ppn"><button class="s" onclick="ppMes(-1)" aria-label="Mes anterior">‹</button><b id="ppm"></b><button class="s" onclick="ppMes(1)" aria-label="Mes siguiente">›</button></div>
-      <div id="ppl"></div>
-      <h3 style="margin:18px 0 6px">Agregar a mano</h3>
-      <div class="ppa"><input id="ppan" type="text" placeholder="Nombre" maxlength="80" aria-label="Nombre"><input id="ppaf" type="date" aria-label="Fecha"><select id="ppah" aria-label="Horario"></select><button class="s" onclick="ppAgregar(this)">Agregar</button></div>
-      <p><button onclick="ppCompartir(this)">Compartir programa por WhatsApp</button></p>
+      <div id="ppo">
+        <div id="ppl"></div>
+        <h3 style="margin:18px 0 6px">Agregar a mano</h3>
+        <div class="ppa"><input id="ppan" type="text" placeholder="Nombre" maxlength="80" aria-label="Nombre"><input id="ppaf" type="date" aria-label="Fecha"><select id="ppah" aria-label="Horario"></select><button class="s" onclick="ppAgregar(this)">Agregar</button></div>
+        <h3 style="margin:18px 0 6px">Bloquear horarios (reunión, feriado…)</h3>
+        <div class="ppa"><input id="ppbt" type="text" list="ppbl" placeholder="Texto, ej. REUNIÓN" maxlength="40" aria-label="Texto del bloqueo"><datalist id="ppbl"><option value="REUNIÓN"><option value="Feriado / Cerrado"></datalist><input id="ppbf" type="date" aria-label="Fecha"><select id="ppbd" aria-label="Desde"></select><select id="ppbh" aria-label="Hasta"></select><button class="s" onclick="ppBloquear(this)">Bloquear</button></div>
+      </div>
+      <div id="ppp" hidden>
+        <p><input id="ppnota" type="text" placeholder="Nota al pie (opcional)" maxlength="160" aria-label="Nota al pie" style="width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
+        <img id="ppimg" alt="Programa del mes" style="width:100%;border:1px solid var(--bd);border-radius:12px;display:block">
+        <p><button onclick="ppCompartir(this)">Compartir programa por WhatsApp</button></p>
+      </div>
     </div>
   </div>
 </section>
@@ -434,14 +449,15 @@ const ICO_IN='<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="n
   ICO_USR='<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>';
 function ir(v){
   if(R=='precursor'&&v!='prec'&&v!='acc')v='prec';
+  if(R=='pp'&&v!='pp'&&v!='acc')v='pp';
   if(!U&&v!='cap'&&v!='acc'&&v!='prec'&&v!='pp'){DEST=v;NOTA='Esta sección requiere acceso. Ingresa con tu usuario y contraseña.';v='acc'}
   V=v;
   $d.querySelectorAll('.so').forEach(e=>e.hidden=R!='admin');
   {const ok=R=='admin'||R=='precursor';$d.querySelectorAll('.aut').forEach(e=>e.hidden=!ok)}
-  {const ok=R=='admin'||R=='usuario';$d.querySelectorAll('.aup').forEach(e=>e.hidden=!ok)}
+  {const ok=R=='admin'||R=='pp';$d.querySelectorAll('.aup').forEach(e=>e.hidden=!ok)}
   {const ok=R=='admin';$('#s13f').disabled=$('#s13b').disabled=!ok;$('#s13n').hidden=ok}
   $d.querySelectorAll('section').forEach(s=>s.hidden=s.id!=v);
-  $d.querySelectorAll('.tabs button').forEach(b=>{b.hidden=R=='precursor'&&b.dataset.v!='prec';b.classList.toggle('on',b.dataset.v==v)});
+  $d.querySelectorAll('.tabs button').forEach(b=>{b.hidden=(R=='precursor'&&b.dataset.v!='prec')||(R=='pp'&&b.dataset.v!='pp');b.classList.toggle('on',b.dataset.v==v)});
   $('#pie').innerHTML=(U?ICO_USR:ICO_IN)+'<span>'+esc(U?'Acceso ('+U+')':'Acceso')+'</span>';
   ({cap:pub,ofr:cap,pto:()=>lista('Puntos','#lpto'),ter:()=>sub(ST),prog,acc:vacc,est,prec:vprec,pp:vpp})[v]();
   badge();
@@ -1110,21 +1126,24 @@ addEventListener('message',e=>{if(e.origin==location.origin&&e.data&&e.data.prec
 
 /* ---- Predicación Pública ---- */
 const PPF=['8:30 a 10:00','12:30 a 14:30','14:30 a 16:30','16:30 a 18:30','18:30 a 20:30'];
-let PP=[],PPV=0,PPY=new Date().getFullYear(),PPM=new Date().getMonth();
-const ppOk=()=>R=='admin'||R=='usuario';
+let PP=[],PPV=0,PPS='o',PPY=new Date().getFullYear(),PPM=new Date().getMonth(),PPU='';
+const ppOk=()=>R=='admin'||R=='pp',ppBl=x=>String(x.nombre).charAt(0)=='#';
 addEventListener('message',e=>{if(e.origin==location.origin&&e.data&&e.data.pp)$('#fpp').style.height=e.data.pp+'px'});
 function copiarPP(){const u=location.origin+'/predicacion.html?v=1';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Enlace copiado.')).catch(()=>prompt('Copia este enlace:',u))}
 async function vpp(){
   const f=$('#fpp');if(!f.getAttribute('src'))f.src='predicacion.html?i=1';
-  $('#ppah').innerHTML=PPF.map(x=>`<option>${x}</option>`).join('');
+  const o=PPF.map(x=>`<option>${x}</option>`).join('');$('#ppah').innerHTML=o;
+  if(!$('#ppbd').options.length){$('#ppbd').innerHTML=PPF.map((x,i)=>`<option value="${i}">Desde ${x.split(' a ')[0]}</option>`).join('');$('#ppbh').innerHTML=PPF.map((x,i)=>`<option value="${i}"${i==4?' selected':''}>Hasta ${x.split(' a ')[1]}</option>`).join('')}
+  try{$('#ppnota').value=localStorage.pp_nota||''}catch(e){}
   if(!ppOk()){PPV=0;$('#ppg').hidden=true;return}
-  $('#ppg').hidden=!PPV;if(PPV)await ppCarga();
+  $('#ppg').hidden=!PPV;$('#ppb').classList.toggle('on',!!PPV);if(PPV)await ppCarga();
 }
 function ppVer(){
-  if(!U){DEST='pp';PPV=1;NOTA='Para gestionar la disponibilidad ingresa con tu usuario y contraseña.';ir('acc');return}
-  if(!ppOk())return toast('Solo el Comité de Servicio puede gestionar la disponibilidad.',1);
+  if(!U){DEST='pp';PPV=1;NOTA='Para gestionar el programa ingresa con tu usuario y contraseña.';ir('acc');return}
+  if(!ppOk())return toast('No tienes acceso para gestionar el programa.',1);
   PPV=PPV?0:1;$('#ppg').hidden=!PPV;$('#ppb').classList.toggle('on',!!PPV);if(PPV)ppCarga();
 }
+function ppSub(v){PPS=v;ppDib()}
 async function ppCarga(){
   try{const L=await llamar('listar',{hoja:'PPOfertas'});if(Array.isArray(L)){PP=L;ppDib()}}catch(e){$('#ppl').textContent='No se pudo cargar.'}
 }
@@ -1132,52 +1151,107 @@ function ppMes(n){PPM+=n;if(PPM<0){PPM=11;PPY--}if(PPM>11){PPM=0;PPY++}ppDib()}
 const ppPre=()=>PPY+'-'+String(PPM+1).padStart(2,'0');
 function ppDib(){
   $('#ppb').classList.toggle('on',!!PPV);
+  $('#pps1').classList.toggle('on',PPS=='o');$('#pps2').classList.toggle('on',PPS=='p');
+  $('#ppo').hidden=PPS!='o';$('#ppp').hidden=PPS!='p';
   $('#ppm').textContent=MESES[PPM]+' '+PPY;
+  if(PPS=='p'){ppPrev();return}
   const L=PP.filter(x=>x.fecha.startsWith(ppPre())),dias=[...new Set(L.map(x=>x.fecha))].sort();
   $('#ppl').innerHTML=dias.map(f=>`<div class="ppd"><h4>${esc(fechaLarga(f))}</h4>`+PPF.map(h=>{
     const g=L.filter(x=>x.fecha==f&&x.franja==h);if(!g.length)return'';
-    return `<div class="ppf"><b>${h}</b>`+g.map(x=>`<span class="ppc${x.aprobado=='si'?' ok':''}"><button data-id="${esc(x.id)}" data-v="${x.aprobado=='si'?'':'si'}" onclick="ppAprobar(this)" aria-label="${x.aprobado=='si'?'Quitar confirmación de ':'Confirmar a '}${esc(x.nombre)}">${x.aprobado=='si'?'✓ ':''}${esc(x.nombre)}</button><button data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="ppBorrar(this)" aria-label="Eliminar a ${esc(x.nombre)}">✕</button></span>`).join('')+'</div>';
+    return `<div class="ppf"><b>${h}</b>`+g.map(x=>ppBl(x)
+      ?`<span class="ppc bl"><span style="padding:5px 10px">${esc(String(x.nombre).slice(1))}</span><button data-id="${esc(x.id)}" data-n="${esc(String(x.nombre).slice(1))}" onclick="ppBorrar(this)" aria-label="Quitar bloqueo">✕</button></span>`
+      :`<span class="ppc${x.aprobado=='si'?' ok':''}"><button data-id="${esc(x.id)}" data-v="${x.aprobado=='si'?'':'si'}" onclick="ppAprobar(this)" aria-label="${x.aprobado=='si'?'Quitar confirmación de ':'Confirmar a '}${esc(x.nombre)}">${x.aprobado=='si'?'✓ ':''}${esc(x.nombre)}</button><button data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="ppBorrar(this)" aria-label="Eliminar a ${esc(x.nombre)}">✕</button></span>`).join('')+'</div>';
   }).join('')+'</div>').join('')||'<p>No hay ofrecimientos este mes.</p>';
 }
 async function ppAprobar(b){b.disabled=true;await llamar('ppAprobar',{id:b.dataset.id,valor:b.dataset.v});ppCarga()}
-async function ppBorrar(b){if(!confirm('¿Eliminar a '+b.dataset.n+' de este horario?'))return;b.disabled=true;await llamar('ppBorrar',{id:b.dataset.id});ppCarga()}
+async function ppBorrar(b){if(!confirm('¿Eliminar "'+b.dataset.n+'" de este horario?'))return;b.disabled=true;await llamar('ppBorrar',{id:b.dataset.id});ppCarga()}
 async function ppAgregar(b){
   const n=$('#ppan').value.trim(),f=$('#ppaf').value,h=$('#ppah').value;
-  if(n.length<3||!f)return toast('Escribe el nombre y elige la fecha.',1);
+  if(n.length<3||n.charAt(0)=='#'||!f)return toast('Escribe el nombre y elige la fecha.',1);
   b.disabled=true;
   try{await llamar('ppAgregar',{nombre:n,fecha:f,franja:h});$('#ppan').value='';toast('Agregado y confirmado.');await ppCarga()}catch(e){toast('No se pudo agregar.',1)}
   b.disabled=false;
 }
-function ppImg(L){
-  const W=720,E=2,FT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',c=$d.createElement('canvas'),x=c.getContext('2d');
-  const dias=[...new Set(L.map(r=>r.fecha))].sort(),hh=130;
-  let h=hh+30;dias.forEach(f=>{h+=76;PPF.forEach(q=>{const n=L.filter(r=>r.fecha==f&&r.franja==q).length;if(n)h+=44+n*34});h+=14});
-  h+=110;
-  c.width=W*E;c.height=h*E;x.scale(E,E);
-  x.fillStyle='#fff';x.fillRect(0,0,W,h);
-  const g=x.createLinearGradient(0,0,W,hh);g.addColorStop(0,'#102f55');g.addColorStop(.6,'#1b4f8f');g.addColorStop(1,'#3d8fd6');
-  x.fillStyle=g;x.fillRect(0,0,W,hh);
-  x.fillStyle='#fff';x.textAlign='center';x.font='800 36px '+FT;x.fillText('PREDICACIÓN PÚBLICA',W/2,58);
-  x.font='600 24px '+FT;x.fillText(MESES[PPM]+' '+PPY,W/2,94);
-  x.fillStyle='#f4d03f';x.fillRect(W/2-40,hh-16,80,6);
-  let y=hh+30;
-  dias.forEach(f=>{
-    x.textAlign='left';x.fillStyle='#e6eff9';x.beginPath();x.roundRect(36,y,W-72,46,12);x.fill();
-    x.fillStyle='#1b4f8f';x.font='800 24px '+FT;x.fillText(fechaLarga(f).replace(/, \d{4}$/,''),54,y+32);y+=78;
-    PPF.forEach(q=>{const N=L.filter(r=>r.fecha==f&&r.franja==q);if(!N.length)return;
-      x.fillStyle='#586a7d';x.font='700 22px '+FT;x.fillText(q,54,y);y+=12;
-      N.forEach(r=>{y+=34;x.fillStyle='#3d8fd6';x.beginPath();x.arc(72,y-9,5,0,7);x.fill();x.fillStyle='#14202e';x.font='500 24px '+FT;x.fillText(r.nombre,92,y)});y+=32});
-    y+=14;
+async function ppBloquear(b){
+  const t=$('#ppbt').value.trim().replace(/^#+/,''),f=$('#ppbf').value,d=+$('#ppbd').value,h=+$('#ppbh').value;
+  if(t.length<2||!f)return toast('Escribe el texto y elige la fecha.',1);
+  if(h<d)return toast('El horario "hasta" debe ser después de "desde".',1);
+  b.disabled=true;
+  try{for(let i=d;i<=h;i++)await llamar('ppAgregar',{nombre:'#'+t,fecha:f,franja:PPF[i]});toast('Horarios bloqueados.');await ppCarga()}catch(e){toast('No se pudo bloquear.',1)}
+  b.disabled=false;
+}
+/* Programa mensual: una tabla por semana (lunes a viernes; sábado y domingo solo si hay gente confirmada) */
+function ppImg(){
+  const L=PP.filter(x=>x.aprobado=='si'&&x.fecha.startsWith(ppPre())),FT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',E=2;
+  const fin=L.some(r=>{const w=new Date(r.fecha+'T12:00').getDay();return w==0||w==6}),NC=fin?7:5,W=fin?1120:920,PAD=22,CW=(W-PAD*2)/NC;
+  const gen=new Map();L.forEach(r=>{const m=gen.get(r.fecha)||{};(m[r.franja]??=[]).push(r.nombre);gen.set(r.fecha,m)});
+  const RH=28,LH=28,HH=40,GAP=26,ult=new Date(PPY,PPM+1,0).getDate(),semanas=[];
+  let ini=new Date(PPY,PPM,1);ini.setDate(ini.getDate()-((ini.getDay()+6)%7));
+  const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  for(let d=new Date(ini);d<=new Date(PPY,PPM,ult);d.setDate(d.getDate()+7)){
+    const dias=[];for(let i=0;i<NC;i++){const q=new Date(d);q.setDate(q.getDate()+i);dias.push({k:key(q),n:q.getDate(),w:q.getDay(),en:q.getMonth()==PPM&&q.getFullYear()==PPY})}
+    if(dias.some(x=>x.en))semanas.push(dias);
+  }
+  const blq=(k,f)=>{const g=(gen.get(k)||{})[f]||[];return g.find(n=>String(n).charAt(0)=='#')};
+  const calc=semanas.map(dias=>PPF.map(f=>Math.max(1,...dias.map(d=>{const g=(gen.get(d.k)||{})[f]||[];return g.filter(n=>String(n).charAt(0)!='#').length}))));
+  const HT=132,nota=(()=>{try{return localStorage.pp_nota||''}catch(e){return''}})();
+  let H=HT+26;calc.forEach(c=>{H+=HH+8+c.reduce((a,n)=>a+LH+n*RH,0)+GAP});
+  H+=(nota?96:0)+66;
+  const c=$d.createElement('canvas'),x=c.getContext('2d');c.width=W*E;c.height=H*E;x.scale(E,E);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,HT);g.addColorStop(0,'#102f55');g.addColorStop(.6,'#1b4f8f');g.addColorStop(1,'#3d8fd6');
+  x.fillStyle=g;x.fillRect(0,0,W,HT);x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(W-50,0,150,0,7);x.fill();
+  x.fillStyle='#fff';x.textAlign='center';x.font='800 44px '+FT;x.fillText('PREDICACIÓN PÚBLICA',W/2,62);
+  x.font='600 28px '+FT;x.fillText(MESES[PPM]+' '+PPY,W/2,100);x.fillStyle='#f4d03f';x.fillRect(W/2-44,HT-14,88,6);
+  const fit=(t,w,px,peso)=>{let p=px;x.font=peso+' '+p+'px '+FT;while(x.measureText(t).width>w&&p>10){p--;x.font=peso+' '+p+'px '+FT}if(x.measureText(t).width>w){while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);t+='…'}return t};
+  let y=HT+26;
+  semanas.forEach((dias,si)=>{
+    const top=y;
+    dias.forEach((d,i)=>{const X=PAD+i*CW;
+      if(!d.en){x.fillStyle='#f1f4f8';x.beginPath();x.roundRect(X+2,y,CW-4,HH,9);x.fill();return}
+      const gr=x.createLinearGradient(X,y,X+CW,y+HH);gr.addColorStop(0,'#1b4f8f');gr.addColorStop(1,'#3d8fd6');
+      x.fillStyle=gr;x.beginPath();x.roundRect(X+2,y,CW-4,HH,9);x.fill();
+      x.fillStyle='#fff';x.textAlign='center';x.fillText(fit(DS[d.w]+' '+d.n,CW-16,19,800),X+CW/2,y+27)});
+    y+=HH+8;
+    const pos=[];PPF.forEach((f,i)=>{pos.push(y);y+=LH+calc[si][i]*RH});
+    dias.forEach((d,i)=>{const X=PAD+i*CW;
+      if(!d.en){x.fillStyle='#f7f9fb';x.fillRect(X+2,pos[0],CW-4,y-pos[0]);return}
+      let i0=0;
+      while(i0<PPF.length){
+        const t=blq(d.k,PPF[i0]);
+        if(t){let i1=i0;while(i1+1<PPF.length&&blq(d.k,PPF[i1+1])==t)i1++;
+          const y0=pos[i0],y1=pos[i1]+LH+calc[si][i1]*RH,gr=x.createLinearGradient(X,y0,X,y1);gr.addColorStop(0,'#fde8c8');gr.addColorStop(1,'#f9cf94');
+          x.fillStyle=gr;x.beginPath();x.roundRect(X+2,y0+2,CW-4,y1-y0-4,10);x.fill();
+          x.fillStyle='#7a3f00';x.textAlign='center';x.font='800 20px '+FT;
+          const tx=String(t).slice(1).toUpperCase(),ps=tx.split(' / ');ps.forEach((p,j)=>x.fillText(fit(p,CW-20,20,800),X+CW/2,(y0+y1)/2+7+(j-(ps.length-1)/2)*24));
+          i0=i1+1;continue}
+        const f=PPF[i0],ys=pos[i0],nm=((gen.get(d.k)||{})[f]||[]).filter(n=>String(n).charAt(0)!='#'),nr=calc[si][i0];
+        x.fillStyle='#e3eefa';x.fillRect(X+2,ys,CW-4,LH);x.fillStyle='#1b4f8f';x.textAlign='center';x.fillText(fit(f,CW-12,17,800),X+CW/2,ys+19);
+        for(let r=0;r<nr;r++){x.fillStyle=r%2?'#f4f8fd':'#fff';x.fillRect(X+2,ys+LH+r*RH,CW-4,RH);
+          if(nm[r]){x.fillStyle='#14202e';x.textAlign='center';x.fillText(fit(nm[r],CW-16,16,600),X+CW/2,ys+LH+r*RH+19)}}
+        i0++;
+      }
+      x.strokeStyle='#cddcee';x.lineWidth=1;x.strokeRect(X+2.5,pos[0]+.5,CW-5,y-pos[0]-1);
+    });
+    y+=GAP;
   });
-  x.textAlign='center';x.fillStyle='#1b4f8f';x.font='italic 700 24px '+FT;x.fillText('Congregación Collico',W/2,h-44);
+  if(nota){x.fillStyle='#1b4f8f';x.beginPath();x.roundRect(PAD,y-6,W-PAD*2,72,14);x.fill();x.fillStyle='#fff';x.textAlign='center';
+    const p=nota.split(' ');let l='',ls=[];p.forEach(w=>{const q=l?l+' '+w:w;x.font='600 20px '+FT;if(x.measureText(q).width>W-PAD*2-40&&l){ls.push(l);l=w}else l=q});ls.push(l);
+    ls.slice(0,2).forEach((t,i)=>x.fillText(t,W/2,y+30+i*26-(ls.length>1?8:-4)));y+=96}
+  x.fillStyle='#1b4f8f';x.textAlign='center';x.font='italic 700 24px '+FT;x.fillText('Congregación Collico',W/2,H-30);
   return new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(new Error('png')),'image/png'));
 }
+let PPU_='';
+async function ppPrev(){
+  try{const b=await ppImg();if(PPU_)URL.revokeObjectURL(PPU_);PPU_=URL.createObjectURL(b);$('#ppimg').src=PPU_}catch(e){toast('No se pudo crear la vista previa.',1)}
+}
+$d.addEventListener('input',e=>{if(e.target.id=='ppnota'){try{localStorage.pp_nota=e.target.value}catch(x){}clearTimeout(ppT);ppT=setTimeout(ppPrev,400)}});
+let ppT;
 async function ppCompartir(btn){
-  const L=PP.filter(x=>x.aprobado=='si'&&x.fecha.startsWith(ppPre()));
-  if(!L.length)return toast('No hay horarios confirmados este mes.',1);
+  if(!PP.some(x=>x.aprobado=='si'&&!ppBl(x)&&x.fecha.startsWith(ppPre())))return toast('No hay horarios confirmados este mes.',1);
   btn.disabled=true;
   try{
-    const blob=await ppImg(L),f=new File([blob],'predicacion-publica.png',{type:'image/png'});
+    const blob=await ppImg(),f=new File([blob],'predicacion-publica.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       try{await navigator.share({files:[f],title:'Predicación Pública'});btn.disabled=false;return}catch(e){if(e.name=='AbortError'){btn.disabled=false;return}}
     }
@@ -1311,7 +1385,7 @@ async function elegir(b,cancelar){
 let PIN_T=0;
 async function badge(forzar){
   const p=$('#pin');
-  if(!U||R=='precursor'){p.hidden=true;p.textContent='';return}
+  if(!U||R=='precursor'||R=='pp'){p.hidden=true;p.textContent='';return}
   if(!forzar&&Date.now()-PIN_T<10000)return;
   PIN_T=Date.now();
   try{
