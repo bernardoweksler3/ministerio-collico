@@ -229,7 +229,6 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
   <button data-v="pp" onclick="ir('pp')">Predicación Pública</button>
   <button data-v="prec" onclick="ir('prec')">Precursorado Auxiliar</button>
   <button data-v="ofr" onclick="ir('ofr')">Ofrecimientos<span class="pin" id="pin" hidden></span></button>
-  <button data-v="vol" onclick="ir('vol')">Voluntarios</button>
   <button data-v="pto" onclick="ir('pto')">Puntos de encuentro</button>
   <button data-v="ter" onclick="ir('ter')">Territorios</button>
   <button data-v="prog" onclick="ir('prog')">Programa</button>
@@ -285,7 +284,7 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
   <div class="pa">
     <div class="pab"><button class="s" id="ppb" onclick="ppVer()">Gestionar Programa</button></div>
     <div id="ppg" hidden>
-      <div class="pab" style="margin-top:12px"><button class="s on" id="pps1" onclick="ppSub('o')">Ofrecimientos</button><button class="s" id="pps2" onclick="ppSub('p')">Programa</button></div>
+      <div class="pab" style="margin-top:12px"><button class="s on" id="pps1" onclick="ppSub('o')">Ofrecimientos</button><button class="s" id="ppsv" onclick="ppSub('v')">Voluntarios y puntos</button><button class="s" id="pps2" onclick="ppSub('p')">Programa</button></div>
       <div class="ppn"><button class="s" onclick="ppMes(-1)" aria-label="Mes anterior">‹</button><b id="ppm"></b><button class="s" onclick="ppMes(1)" aria-label="Mes siguiente">›</button></div>
       <div id="ppo">
         <div id="ppl"></div>
@@ -294,22 +293,22 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
         <h3 style="margin:18px 0 6px">Bloquear horarios (reunión, feriado…)</h3>
         <div class="ppa"><input id="ppbt" type="text" list="ppbl" placeholder="Texto, ej. REUNIÓN" maxlength="40" aria-label="Texto del bloqueo"><datalist id="ppbl"><option value="REUNIÓN"><option value="Feriado / Cerrado"></datalist><input id="ppbf" type="date" aria-label="Fecha"><select id="ppbd" aria-label="Desde"></select><select id="ppbh" aria-label="Hasta"></select><button class="s" onclick="ppBloquear(this)">Bloquear</button></div>
       </div>
+      <div id="ppv" hidden>
+        <h3 style="margin:16px 0 4px">Voluntarios <small class="mu" id="volc"></small></h3>
+        <p class="mu" style="margin:0 0 8px">Personas que pueden ofrecerse en la app de Predicación Pública.</p>
+        <p><input id="volq" type="text" placeholder="Buscar nombre" aria-label="Buscar nombre" oninput="volDib()" style="width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
+        <div id="lvol"></div>
+        <div class="ppa" style="margin-top:10px"><input id="vola" type="text" placeholder="Agregar voluntario (nombre y apellido)" maxlength="80" aria-label="Nombre del voluntario" style="flex:1 1 200px"><button class="s" onclick="volAgregar(this)">Agregar</button></div>
+        <h3 style="margin:22px 0 4px">Puntos de encuentro</h3>
+        <div id="lpun"></div>
+        <p class="mu" style="font-size:14px">Para cambiar los puntos, usa la pestaña "Puntos de encuentro".</p>
+      </div>
       <div id="ppp" hidden>
         <p><input id="ppnota" type="text" placeholder="Nota al pie (opcional)" maxlength="160" aria-label="Nota al pie" style="width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
         <img id="ppimg" alt="Programa del mes" style="width:100%;border:1px solid var(--bd);border-radius:12px;display:block">
         <p><button onclick="ppCompartir(this)">Compartir programa por WhatsApp</button></p>
       </div>
     </div>
-  </div>
-</section>
-<section id="vol" hidden>
-  <h1>Voluntarios de Predicación Pública</h1>
-  <p class="mu">Estas son las personas que pueden ofrecerse en la app de Predicación Pública. <span id="volc"></span></p>
-  <p><input id="volq" type="text" placeholder="Buscar nombre" aria-label="Buscar nombre" oninput="volDib()" style="width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
-  <div id="lvol"></div>
-  <div class="so" hidden>
-    <h3 style="margin:18px 0 6px">Agregar voluntario</h3>
-    <div class="ppa"><input id="vola" type="text" placeholder="Nombre y apellido" maxlength="80" aria-label="Nombre del voluntario"><button class="s" onclick="volAgregar(this)">Agregar</button></div>
   </div>
 </section>
 <section id="pto" hidden><h1>Puntos de encuentro</h1><div id="lpto"></div><p class="so" hidden><button class="pel" onclick="borrarTodo('Puntos','todos los puntos de encuentro')">Borrar todo</button></p></section>
@@ -470,7 +469,7 @@ function ir(v){
   $d.querySelectorAll('section').forEach(s=>s.hidden=s.id!=v);
   $d.querySelectorAll('.tabs button').forEach(b=>{b.hidden=(R=='precursor'&&b.dataset.v!='prec')||(R=='pp'&&b.dataset.v!='pp');b.classList.toggle('on',b.dataset.v==v)});
   $('#pie').innerHTML=(U?ICO_USR:ICO_IN)+'<span>'+esc(U?'Acceso ('+U+')':'Acceso')+'</span>';
-  ({cap:pub,ofr:cap,pto:()=>lista('Puntos','#lpto'),ter:()=>sub(ST),prog,acc:vacc,est,prec:vprec,pp:vpp,vol:vvol})[v]();
+  ({cap:pub,ofr:cap,pto:()=>lista('Puntos','#lpto'),ter:()=>sub(ST),prog,acc:vacc,est,prec:vprec,pp:vpp})[v]();
   badge();
 }
 function salir(forzado){
@@ -1135,19 +1134,24 @@ async function quitar(b){
 }
 addEventListener('message',e=>{if(e.origin==location.origin&&e.data&&e.data.prec)$('#fprec').style.height=e.data.prec+'px'});
 
-/* ---- Voluntarios ---- */
+/* ---- Voluntarios y puntos (dentro de Predicación Pública) ---- */
 let VOL=[];
+const UP=t=>String(t??'').toLocaleUpperCase('es');
 async function vvol(){
-  try{const L=await llamar('listar',{hoja:'PPVoluntarios'});if(Array.isArray(L)){VOL=L.map(x=>x.nombre).filter(Boolean).sort((a,b)=>a.localeCompare(b,'es'));volDib()}}catch(e){$('#lvol').textContent='No se pudo cargar la lista.'}
+  try{
+    const [L,P]=await Promise.all([llamar('listar',{hoja:'PPVoluntarios'}),llamar('listar',{hoja:'Puntos'})]);
+    if(Array.isArray(L)){VOL=L.map(x=>x.nombre).filter(Boolean).sort((a,b)=>a.localeCompare(b,'es'));volDib()}
+    $('#lpun').innerHTML=Array.isArray(P)&&P.length?P.map(x=>`<div style="padding:8px 4px;border-top:1px solid var(--bd)"><b>${esc(x.nombre)}</b>${x.direccion?`<br><small class="mu">${esc(x.direccion)}</small>`:''}${x.nota?`<br><small class="mu">${esc(x.nota)}</small>`:''}</div>`).join(''):'<p>Aún no hay puntos de encuentro.</p>';
+  }catch(e){$('#lvol').textContent='No se pudo cargar la lista.'}
 }
-const volN=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const volN=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function volDib(){
   const q=volN($('#volq').value.trim()),L=VOL.filter(n=>!q||volN(n).includes(q));
-  $('#volc').textContent=VOL.length+' voluntarios.';
-  $('#lvol').innerHTML=L.map((n,i)=>`<div class="of" style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--bd)"><span class="mu" style="min-width:28px">${i+1}.</span><b style="flex:1">${esc(n)}</b>${R=='admin'?`<button class="s" data-n="${esc(n)}" onclick="volBorrar(this)" aria-label="Quitar a ${esc(n)}">✕</button>`:''}</div>`).join('')||'<p>No hay resultados.</p>';
+  $('#volc').textContent='('+VOL.length+')';
+  $('#lvol').innerHTML=L.map((n,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--bd)"><span class="mu" style="min-width:28px">${i+1}.</span><b style="flex:1">${esc(UP(n))}</b><button class="s" data-n="${esc(n)}" onclick="volBorrar(this)" aria-label="Quitar a ${esc(n)}">✕</button></div>`).join('')||'<p>No hay resultados.</p>';
 }
 async function volAgregar(b){
-  const n=$('#vola').value.trim();if(n.length<3||n.charAt(0)=='#')return toast('Escribe el nombre completo.',1);
+  const n=UP($('#vola').value.trim());if(n.length<3||n.charAt(0)=='#')return toast('Escribe el nombre completo.',1);
   b.disabled=true;
   try{await llamar('ppVolAgregar',{nombre:n});$('#vola').value='';toast('Voluntario agregado.');await vvol()}catch(e){toast('No se pudo agregar.',1)}
   b.disabled=false;
@@ -1183,8 +1187,10 @@ function ppMes(n){PPM+=n;if(PPM<0){PPM=11;PPY--}if(PPM>11){PPM=0;PPY++}ppDib()}
 const ppPre=()=>PPY+'-'+String(PPM+1).padStart(2,'0');
 function ppDib(){
   $('#ppb').classList.toggle('on',!!PPV);
-  $('#pps1').classList.toggle('on',PPS=='o');$('#pps2').classList.toggle('on',PPS=='p');
-  $('#ppo').hidden=PPS!='o';$('#ppp').hidden=PPS!='p';
+  $('#pps1').classList.toggle('on',PPS=='o');$('#ppsv').classList.toggle('on',PPS=='v');$('#pps2').classList.toggle('on',PPS=='p');
+  $('#ppo').hidden=PPS!='o';$('#ppv').hidden=PPS!='v';$('#ppp').hidden=PPS!='p';
+  $('.ppn').hidden=PPS=='v';
+  if(PPS=='v'){vvol();return}
   $('#ppm').textContent=MESES[PPM]+' '+PPY;
   if(PPS=='p'){ppPrev();return}
   const L=PP.filter(x=>x.fecha.startsWith(ppPre())),dias=[...new Set(L.map(x=>x.fecha))].sort();
@@ -1192,7 +1198,7 @@ function ppDib(){
     const g=L.filter(x=>x.fecha==f&&x.franja==h);if(!g.length)return'';
     return `<div class="ppf"><b>${h}</b>`+g.map(x=>ppBl(x)
       ?`<span class="ppc bl"><span style="padding:5px 10px">${esc(String(x.nombre).slice(1))}</span><button data-id="${esc(x.id)}" data-n="${esc(String(x.nombre).slice(1))}" onclick="ppBorrar(this)" aria-label="Quitar bloqueo">✕</button></span>`
-      :`<span class="ppc${x.aprobado=='si'?' ok':''}"><button data-id="${esc(x.id)}" data-v="${x.aprobado=='si'?'':'si'}" onclick="ppAprobar(this)" aria-label="${x.aprobado=='si'?'Quitar confirmación de ':'Confirmar a '}${esc(x.nombre)}">${x.aprobado=='si'?'✓ ':''}${esc(x.nombre)}</button><button data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="ppBorrar(this)" aria-label="Eliminar a ${esc(x.nombre)}">✕</button></span>`).join('')+'</div>';
+      :`<span class="ppc${x.aprobado=='si'?' ok':''}"><button data-id="${esc(x.id)}" data-v="${x.aprobado=='si'?'':'si'}" onclick="ppAprobar(this)" aria-label="${x.aprobado=='si'?'Quitar confirmación de ':'Confirmar a '}${esc(x.nombre)}">${x.aprobado=='si'?'✓ ':''}${esc(UP(x.nombre))}</button><button data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="ppBorrar(this)" aria-label="Eliminar a ${esc(x.nombre)}">✕</button></span>`).join('')+'</div>';
   }).join('')+'</div>').join('')||'<p>No hay ofrecimientos este mes.</p>';
 }
 async function ppAprobar(b){b.disabled=true;await llamar('ppAprobar',{id:b.dataset.id,valor:b.dataset.v});ppCarga()}
@@ -1260,7 +1266,7 @@ function ppImg(){
         const f=PPF[i0],ys=pos[i0],nm=((gen.get(d.k)||{})[f]||[]).filter(n=>String(n).charAt(0)!='#'),nr=calc[si][i0];
         x.fillStyle='#e3eefa';x.fillRect(X+2,ys,CW-4,LH);x.fillStyle='#1b4f8f';x.textAlign='center';x.fillText(fit(f,CW-12,17,800),X+CW/2,ys+19);
         for(let r=0;r<nr;r++){x.fillStyle=r%2?'#f4f8fd':'#fff';x.fillRect(X+2,ys+LH+r*RH,CW-4,RH);
-          if(nm[r]){x.fillStyle='#14202e';x.textAlign='center';x.fillText(fit(nm[r],CW-16,16,600),X+CW/2,ys+LH+r*RH+19)}}
+          if(nm[r]){x.fillStyle='#14202e';x.textAlign='center';x.fillText(fit(UP(nm[r]),CW-16,16,600),X+CW/2,ys+LH+r*RH+19)}}
         i0++;
       }
       x.strokeStyle='#cddcee';x.lineWidth=1;x.strokeRect(X+2.5,pos[0]+.5,CW-5,y-pos[0]-1);
