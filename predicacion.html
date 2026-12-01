@@ -94,7 +94,7 @@ button{font:inherit;cursor:pointer}
   <h1>PREDICACIÓN PÚBLICA</h1>
   <p class="intro">Escribe tu nombre, toca los días en que puedes participar y marca los horarios en los que estás disponible. Luego envía tu disponibilidad.</p>
   <label class="t" for="nombre">Nombre</label>
-  <input type="text" id="nombre" maxlength="80" autocomplete="name">
+  <input type="text" id="nombre" maxlength="80" autocomplete="off" list="vols" placeholder="Elige tu nombre de la lista"><datalist id="vols"></datalist>
   <div class="nav"><button id="ant" aria-label="Mes anterior">‹</button><b id="mes"></b><button id="sig" aria-label="Mes siguiente">›</button></div>
   <div class="cal" id="cal"></div>
   <div id="dia" hidden></div>
@@ -181,9 +181,10 @@ $('#env').onclick=async()=>{
   try{
     const r=await api('ppOfrecer',{nombre:nom(),items});
     if(r.ok){SEL.clear();DIA='';dec('✓ Disponibilidad enviada. ¡Gracias!','o');await cargarMis();cal();dia()}
-    else{dec(r.error=='ocupado'?'Hay mucha gente enviando. Intenta de nuevo en unos segundos.':'No se pudo enviar. Revisa los datos e intenta de nuevo.','e');b.disabled=false}
+    else{dec(r.error=='no voluntario'?'Tu nombre no está en la lista de voluntarios. Elígelo de la lista o avisa al encargado.':r.error=='ocupado'?'Hay mucha gente enviando. Intenta de nuevo en unos segundos.':'No se pudo enviar. Revisa los datos e intenta de nuevo.','e');b.disabled=false}
   }catch(err){dec('No se pudo conectar. Intenta de nuevo.','e');b.disabled=false}
 };
+api('ppVoluntarios',{}).then(r=>{if(r.ok&&r.nombres)$('#vols').innerHTML=r.nombres.map(n=>`<option value="${esc(n)}">`).join('')}).catch(()=>{});
 cal();cargarMis();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>

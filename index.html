@@ -229,6 +229,7 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
   <button data-v="pp" onclick="ir('pp')">Predicación Pública</button>
   <button data-v="prec" onclick="ir('prec')">Precursorado Auxiliar</button>
   <button data-v="ofr" onclick="ir('ofr')">Ofrecimientos<span class="pin" id="pin" hidden></span></button>
+  <button data-v="vol" onclick="ir('vol')">Voluntarios</button>
   <button data-v="pto" onclick="ir('pto')">Puntos de encuentro</button>
   <button data-v="ter" onclick="ir('ter')">Territorios</button>
   <button data-v="prog" onclick="ir('prog')">Programa</button>
@@ -299,6 +300,16 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
         <p><button onclick="ppCompartir(this)">Compartir programa por WhatsApp</button></p>
       </div>
     </div>
+  </div>
+</section>
+<section id="vol" hidden>
+  <h1>Voluntarios de Predicación Pública</h1>
+  <p class="mu">Estas son las personas que pueden ofrecerse en la app de Predicación Pública. <span id="volc"></span></p>
+  <p><input id="volq" type="text" placeholder="Buscar nombre" aria-label="Buscar nombre" oninput="volDib()" style="width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit"></p>
+  <div id="lvol"></div>
+  <div class="so" hidden>
+    <h3 style="margin:18px 0 6px">Agregar voluntario</h3>
+    <div class="ppa"><input id="vola" type="text" placeholder="Nombre y apellido" maxlength="80" aria-label="Nombre del voluntario"><button class="s" onclick="volAgregar(this)">Agregar</button></div>
   </div>
 </section>
 <section id="pto" hidden><h1>Puntos de encuentro</h1><div id="lpto"></div><p class="so" hidden><button class="pel" onclick="borrarTodo('Puntos','todos los puntos de encuentro')">Borrar todo</button></p></section>
@@ -459,7 +470,7 @@ function ir(v){
   $d.querySelectorAll('section').forEach(s=>s.hidden=s.id!=v);
   $d.querySelectorAll('.tabs button').forEach(b=>{b.hidden=(R=='precursor'&&b.dataset.v!='prec')||(R=='pp'&&b.dataset.v!='pp');b.classList.toggle('on',b.dataset.v==v)});
   $('#pie').innerHTML=(U?ICO_USR:ICO_IN)+'<span>'+esc(U?'Acceso ('+U+')':'Acceso')+'</span>';
-  ({cap:pub,ofr:cap,pto:()=>lista('Puntos','#lpto'),ter:()=>sub(ST),prog,acc:vacc,est,prec:vprec,pp:vpp})[v]();
+  ({cap:pub,ofr:cap,pto:()=>lista('Puntos','#lpto'),ter:()=>sub(ST),prog,acc:vacc,est,prec:vprec,pp:vpp,vol:vvol})[v]();
   badge();
 }
 function salir(forzado){
@@ -1124,6 +1135,27 @@ async function quitar(b){
 }
 addEventListener('message',e=>{if(e.origin==location.origin&&e.data&&e.data.prec)$('#fprec').style.height=e.data.prec+'px'});
 
+/* ---- Voluntarios ---- */
+let VOL=[];
+async function vvol(){
+  try{const L=await llamar('listar',{hoja:'PPVoluntarios'});if(Array.isArray(L)){VOL=L.map(x=>x.nombre).filter(Boolean).sort((a,b)=>a.localeCompare(b,'es'));volDib()}}catch(e){$('#lvol').textContent='No se pudo cargar la lista.'}
+}
+const volN=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function volDib(){
+  const q=volN($('#volq').value.trim()),L=VOL.filter(n=>!q||volN(n).includes(q));
+  $('#volc').textContent=VOL.length+' voluntarios.';
+  $('#lvol').innerHTML=L.map((n,i)=>`<div class="of" style="display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--bd)"><span class="mu" style="min-width:28px">${i+1}.</span><b style="flex:1">${esc(n)}</b>${R=='admin'?`<button class="s" data-n="${esc(n)}" onclick="volBorrar(this)" aria-label="Quitar a ${esc(n)}">✕</button>`:''}</div>`).join('')||'<p>No hay resultados.</p>';
+}
+async function volAgregar(b){
+  const n=$('#vola').value.trim();if(n.length<3||n.charAt(0)=='#')return toast('Escribe el nombre completo.',1);
+  b.disabled=true;
+  try{await llamar('ppVolAgregar',{nombre:n});$('#vola').value='';toast('Voluntario agregado.');await vvol()}catch(e){toast('No se pudo agregar.',1)}
+  b.disabled=false;
+}
+async function volBorrar(b){
+  if(!confirm('¿Quitar a '+b.dataset.n+' de la lista de voluntarios?'))return;
+  b.disabled=true;await llamar('ppVolBorrar',{nombre:b.dataset.n});vvol();
+}
 /* ---- Predicación Pública ---- */
 const PPF=['8:30 a 10:00','12:30 a 14:30','14:30 a 16:30','16:30 a 18:30','18:30 a 20:30'];
 let PP=[],PPV=0,PPS='o',PPY=new Date().getFullYear(),PPM=new Date().getMonth(),PPU='';
