@@ -345,7 +345,8 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
       <div class="pab" style="margin-top:12px"><button class="s on" id="pps1" onclick="ppSub('o')">Ofrecimientos</button><button class="s" id="ppsv" onclick="ppSub('v')">Voluntarios y puntos</button><button class="s" id="pps2" onclick="ppSub('p')">Programa</button></div>
       <div class="ppn"><button class="s" onclick="ppMes(-1)" aria-label="Mes anterior">‹</button><b id="ppm"></b><button class="s" onclick="ppMes(1)" aria-label="Mes siguiente">›</button></div>
       <div id="ppo">
-        <div class="pab" style="margin:10px 0 0"><button class="s" onclick="ppAbrir(1)">Desplegar todo</button><button class="s" onclick="ppAbrir(0)">Recoger todo</button></div>
+        <div class="pab" style="margin:10px 0 0"><button class="s" id="ppto" onclick="ppLista()">Recoger ofrecimientos</button></div>
+        <div class="pab" id="ppdw" style="margin:8px 0 0" aria-label="Filtrar por día de la semana"></div>
         <div id="ppl"></div>
         <h3 style="margin:18px 0 6px">Agregar a mano</h3>
         <div class="ppa"><input id="ppan" type="text" placeholder="Nombre" maxlength="80" aria-label="Nombre"><select id="ppac" aria-label="Acompañante"><option value="">Sin acompañante</option></select><input id="ppaf" type="date" aria-label="Fecha"><select id="ppah" aria-label="Horario"></select><button class="s" onclick="ppAgregar(this)">Agregar</button></div>
@@ -1285,20 +1286,9 @@ async function ppCarga(){
     if(Array.isArray(L)){PP=L;ppDib()}
   }catch(e){$('#ppl').textContent='No se pudo cargar.'}
 }
-const PPAB=new Set();
-function ppTog(d){if(d.open)PPAB.add(d.dataset.f);else PPAB.delete(d.dataset.f)}
-function ppAbrir(v){document.querySelectorAll('#ppl details').forEach(d=>{d.open=!!v;ppTog(d)})}
-/* Confirma de una vez los ofrecimientos pendientes de un día; el servidor respeta el máximo de 2 personas por horario. */
-async function ppConfDia(e,b){
-  e.preventDefault();e.stopPropagation();
-  const f=b.dataset.f,L=PP.filter(x=>x.fecha==f&&x.aprobado!='si'&&!ppBl(x)).sort((a,c)=>PPF.indexOf(a.franja)-PPF.indexOf(c.franja));
-  if(!L.length)return;
-  if(!confirm('Se confirmarán '+L.length+' ofrecimiento'+(L.length>1?'s':'')+' de este día (si un horario ya tiene 2 personas, los demás quedan pendientes). ¿Continuar?'))return;
-  b.disabled=true;let ok=0,no=0;
-  for(const x of L){try{const r=await llamar('ppAprobar',{id:x.id,valor:'si'});if(r&&r.ok)ok++;else no++}catch(err){no++}}
-  toast('✓ '+ok+' confirmado'+(ok==1?'':'s')+(no?' · '+no+' no cupo'+(no==1?'':'n')+' (horario completo o persona repetida)':'')+'.',no&&!ok?1:0);
-  await ppCarga();
-}
+let PPLV=true;const PPDW=new Set();
+function ppLista(){PPLV=!PPLV;ppDib()}
+function ppDia(n){if(n<0)PPDW.clear();else if(PPDW.has(n))PPDW.delete(n);else PPDW.add(n);ppDib()}
 function ppMes(n){PPM+=n;if(PPM<0){PPM=11;PPY--}if(PPM>11){PPM=0;PPY++}ppDib()}
 const ppPre=()=>PPY+'-'+String(PPM+1).padStart(2,'0');
 function ppDib(){
@@ -1309,14 +1299,18 @@ function ppDib(){
   if(PPS=='v'){vvol();return}
   $('#ppm').textContent=MESES[PPM]+' '+PPY;
   if(PPS=='p'){$('#ppimpw').hidden=!(PPY==2026&&PPM==11);ppPrev();return}
-  const L=PP.filter(x=>x.fecha.startsWith(ppPre())),dias=[...new Set(L.map(x=>x.fecha))].sort();
-  $('#ppl').innerHTML=dias.map(f=>{const pend=L.filter(x=>x.fecha==f&&x.aprobado!='si'&&!ppBl(x)).length,tot=L.filter(x=>x.fecha==f&&!ppBl(x)).length;return `<details class="ppdt" data-f="${f}"${PPAB.has(f)?' open':''} ontoggle="ppTog(this)"><summary><span style="flex:1 1 150px">${esc(fechaLarga(f))}<br><small class="mu" style="font-weight:500">${tot} ofrecimiento${tot==1?'':'s'}${pend?' · '+pend+' sin confirmar':' · todos confirmados'}</small></span>${pend?`<button class="s" style="padding:8px 10px;font-size:14px;white-space:nowrap" data-f="${f}" onclick="ppConfDia(event,this)">Confirmar todos (${pend})</button>`:''}</summary>`+PPF.map(h=>{
+  const L=PP.filter(x=>x.fecha.startsWith(ppPre())),todos=[...new Set(L.map(x=>x.fecha))].sort();
+  const dsem=f=>new Date(f+'T12:00').getDay(),dias=PPDW.size?todos.filter(f=>PPDW.has(dsem(f))):todos;
+  $('#ppdw').innerHTML='<button class="s'+(PPDW.size?'':' on')+'" onclick="ppDia(-1)">Todos</button>'+[['Lun',1],['Mar',2],['Mié',3],['Jue',4],['Vie',5],['Sáb',6],['Dom',0]].map(([t,n])=>`<button class="s${PPDW.has(n)?' on':''}" onclick="ppDia(${n})" aria-pressed="${PPDW.has(n)}">${t}</button>`).join('');
+  $('#ppto').textContent=(PPLV?'Recoger':'Desplegar')+' ofrecimientos ('+dias.length+(dias.length==1?' día':' días')+')';
+  $('#ppl').hidden=!PPLV;$('#ppdw').hidden=!PPLV;
+  $('#ppl').innerHTML=dias.map(f=>`<div class="ppd"><h4>${esc(fechaLarga(f))}</h4>`+PPF.map(h=>{
     const g=L.filter(x=>x.fecha==f&&x.franja==h);if(!g.length)return'';
     const cf=g.filter(x=>x.aprobado=='si'&&!ppBl(x)).reduce((n,x)=>n+1+(x.acompanante?1:0),0),hay=g.some(x=>!ppBl(x));
     return `<div class="ppf"><b>${h}${hay?`<br><small class="mu">${cf}/2 confirmados</small>`:''}</b>`+g.map(x=>ppBl(x)
       ?`<span class="ppc bl"><span style="padding:5px 10px">${esc(String(x.nombre).slice(1))}</span><button data-id="${esc(x.id)}" data-n="${esc(String(x.nombre).slice(1))}" onclick="ppBorrar(this)" aria-label="Quitar bloqueo">✕</button></span>`
       :`<span class="ppc${x.aprobado=='si'?' ok':''}"><button data-id="${esc(x.id)}" data-v="${x.aprobado=='si'?'':'si'}" onclick="ppAprobar(this)" aria-label="${x.aprobado=='si'?'Quitar confirmación de ':'Confirmar a '}${esc(x.nombre)}${x.acompanante?' y '+esc(x.acompanante):''}">${x.aprobado=='si'?'✓ ':''}${esc(UP(x.nombre))}${x.acompanante?' + '+esc(UP(x.acompanante)):''}</button><button data-id="${esc(x.id)}" data-n="${esc(x.nombre)}" onclick="ppBorrar(this)" aria-label="Eliminar a ${esc(x.nombre)}">✕</button></span>`).join('')+'</div>';
-  }).join('')+'</details>'}).join('')||'<p>No hay ofrecimientos este mes.</p>';
+  }).join('')+'</div>').join('')||'<p>'+(PPDW.size&&todos.length?'No hay ofrecimientos para esos días este mes.':'No hay ofrecimientos este mes.')+'</p>';
 }
 async function ppAprobar(b){
   b.disabled=true;
