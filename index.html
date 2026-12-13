@@ -484,23 +484,23 @@ const ICO_IN='<svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="n
 const MG=['ofr','pto','ter','prog'];let MGL='ofr';
 function mgVer(){
   if(!U){DEST='ofr';NOTA='Para gestionar el programa ingresa con tu usuario y contraseña.';ir('acc');return}
-  if(R!='admin'&&R!='usuario')return toast('No tienes acceso para gestionar el programa.',1);
+  if(R!='admin'&&R!='usuario'&&R!='ppcap')return toast('No tienes acceso para gestionar el programa.',1);
   ir(MG.includes(V)?'cap':MGL);
 }
 function ir(v){
   if(R=='precursor'&&v!='prec'&&v!='acc')v='prec';
   if(R=='pp'&&v!='pp'&&v!='acc')v='pp';
-  if(MG.includes(v)&&R!='admin'&&R!='usuario'&&U)v='cap';
+  if(MG.includes(v)&&R!='admin'&&R!='usuario'&&R!='ppcap'&&U)v='cap';
   if(!U&&v!='cap'&&v!='acc'&&v!='prec'&&v!='pp'){DEST=v;NOTA='Esta sección requiere acceso. Ingresa con tu usuario y contraseña.';v='acc'}
   V=v;
   $d.querySelectorAll('.so').forEach(e=>e.hidden=R!='admin');
   {const ok=R=='admin'||R=='precursor';$d.querySelectorAll('.aut').forEach(e=>e.hidden=!ok)}
-  {const ok=R=='admin'||R=='pp';$d.querySelectorAll('.aup').forEach(e=>e.hidden=!ok)}
+  {const ok=R=='admin'||R=='pp'||R=='ppcap';$d.querySelectorAll('.aup').forEach(e=>e.hidden=!ok)}
   {const ok=R=='admin';$('#s13f').disabled=$('#s13b').disabled=!ok;$('#s13n').hidden=ok}
   const top=MG.includes(v)?'cap':v;
   if(MG.includes(v))MGL=v;
   $d.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=top);
-  $('#mgw').hidden=!!U&&R!='admin'&&R!='usuario';
+  $('#mgw').hidden=!!U&&R!='admin'&&R!='usuario'&&R!='ppcap';
   $('#mg').hidden=!MG.includes(v);$('#mgb').classList.toggle('on',MG.includes(v));
   $d.querySelectorAll('.msec').forEach(e=>e.hidden=e.id!=v);
   $d.querySelectorAll('.mgt button').forEach(b=>b.classList.toggle('on',b.dataset.m==v));
@@ -1262,7 +1262,7 @@ async function ppImportar(b){
 /* ---- Predicación Pública ---- */
 const PPF=['8:30 a 10:00','12:30 a 14:30','14:30 a 16:30','16:30 a 18:30','18:30 a 20:30'];
 let PP=[],PPV=0,PPS='o',PPY=new Date().getFullYear(),PPM=new Date().getMonth(),PPU='';
-const ppOk=()=>R=='admin'||R=='pp',ppBl=x=>String(x.nombre).charAt(0)=='#';
+const ppOk=()=>R=='admin'||R=='pp'||R=='ppcap',ppBl=x=>String(x.nombre).charAt(0)=='#';
 addEventListener('message',e=>{if(e.origin==location.origin&&e.data&&e.data.pp)$('#fpp').style.height=e.data.pp+'px'});
 function copiarPP(){const u=location.origin+'/predicacion.html?v=1';(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Enlace copiado.')).catch(()=>prompt('Copia este enlace:',u))}
 async function vpp(){
