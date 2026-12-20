@@ -76,11 +76,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .hr input[type=radio]{-webkit-appearance:none;appearance:none;width:24px;height:24px;flex:none;padding:0;margin:0;border:2px solid var(--ac);border-radius:50%;background:var(--card);box-shadow:none}
 .hr input[type=radio]:checked{background:radial-gradient(circle,var(--ac) 0 46%,var(--card) 50%)}
 .meses label.ch{display:flex;height:60px}.meses label.ch>span{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 6px}
-.cmp{margin:18px 0 0;text-align:center}
-.cmp p{margin:0 0 4px;font-size:15px;color:var(--mu)}
-button.sh{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;background:var(--card);color:var(--ac);border:2px solid var(--ac2);box-shadow:none}
-:root[data-t=dark] button.sh{color:var(--ac2)}
-button.sh:hover{filter:none;background:var(--soft)}
+.cmp{margin:18px 0 0;text-align:center;font-size:15px}
+.cmp a{color:var(--ac);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:root[data-t=dark] .cmp a{color:var(--ac2)}
 body.i .cmp{display:none}
 </style>
 <script>try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.t='light'}</script>
@@ -103,8 +101,7 @@ body.i .cmp{display:none}
     <div id="msg" role="status" aria-live="polite"></div>
   </form>
 </section>
-<div class="cmp"><p>¿Conoces a alguien que quiera enviar su solicitud?</p>
-<button type="button" id="cmp" class="sh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Compartir enlace</span></button></div>
+<p class="cmp"><a href="#" id="cmp">Copiar enlace</a></p>
 </main>
 <script>
 const URL_SCRIPT='https://script.google.com/macros/s/AKfycbxKG0CiXUpi4Pf8P-xekS8EcF7y40ox37zahZQQ8MVr_cdHOJ4A9b8j-0TmF_4l9qQZ/exec';
@@ -163,11 +160,10 @@ $('#f').addEventListener('submit',async e=>{
   }catch(err){dec('No se pudo conectar. Intenta de nuevo.','e')}
   b.disabled=false;alto();
 });
-(()=>{const b=document.getElementById('cmp');if(!b)return;const L='https://ministerio-collico.vercel.app/precursor.html',t=b.querySelector('span');
-b.addEventListener('click',async()=>{
-  try{if(navigator.share){await navigator.share({title:'Solicitud para el servicio de precursor auxiliar',text:'Envía tu solicitud de precursorado auxiliar:',url:L});return}}catch(e){if(e&&e.name=='AbortError')return}
-  try{await navigator.clipboard.writeText(L)}catch(e){const i=document.createElement('input');i.value=L;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(_){}i.remove()}
-  t.textContent='✓ Enlace copiado';setTimeout(()=>t.textContent='Compartir enlace',2200);
+(()=>{const b=document.getElementById('cmp');if(!b)return;const L='https://ministerio-collico.vercel.app/precursor.html';
+b.addEventListener('click',async e=>{e.preventDefault();
+  try{await navigator.clipboard.writeText(L)}catch(x){const i=document.createElement('input');i.value=L;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(_){}i.remove()}
+  b.textContent='✓ Enlace copiado';setTimeout(()=>b.textContent='Copiar enlace',2200);
 });})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
