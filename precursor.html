@@ -75,7 +75,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .hr label{display:inline-flex;align-items:center;gap:8px;margin:0 18px 0 0;text-transform:none;letter-spacing:0;font-size:16px;font-weight:600;color:var(--tx);cursor:pointer}
 .hr input[type=radio]{-webkit-appearance:none;appearance:none;width:24px;height:24px;flex:none;padding:0;margin:0;border:2px solid var(--ac);border-radius:50%;background:var(--card);box-shadow:none}
 .hr input[type=radio]:checked{background:radial-gradient(circle,var(--ac) 0 46%,var(--card) 50%)}
-.meses label.ch{display:flex}.meses label.ch>span{flex:1;display:flex;flex-direction:column;justify-content:center}
+.meses label.ch{display:flex;height:60px}.meses label.ch>span{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 6px}
 </style>
 <script>try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.t='light'}</script>
 </head>
@@ -92,10 +92,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div id="meses" class="meses" role="group" aria-labelledby="lmes"></div>
     <div id="hrs" aria-live="polite"></div>
     <p class="cur"><em>Gozo de una buena reputación moral y tengo buenos hábitos. He hecho planes para satisfacer el requisito de horas. (Vea <i>Nuestro Ministerio del Reino</i> de junio de 2013, página 2).</em></p>
+    <p class="nota"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Durante marzo, abril y en el mes de la visita del superintendente de circuito, los publicadores podrán hacer el precursorado auxiliar con un requisito de 15 horas al mes.</span></p>
     <button id="env" type="submit">Enviar solicitud</button>
     <div id="msg" role="status" aria-live="polite"></div>
   </form>
-  <p class="nota"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Durante marzo, abril y en el mes de la visita del superintendente de circuito, los publicadores podrán hacer el precursorado auxiliar con un requisito de 15 horas al mes.</span></p>
 </section>
 </main>
 <script>
