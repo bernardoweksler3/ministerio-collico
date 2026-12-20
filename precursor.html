@@ -69,6 +69,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .nota{display:flex;gap:12px;align-items:flex-start;margin:22px 0 0;padding:14px 16px;border-radius:14px;border:1px dashed var(--bd);color:var(--mu);font-size:15px}
 .nota svg{flex:none;margin-top:2px;color:var(--ac2)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.meses label.ch span span.tg{display:table;margin:3px auto 0;padding:0 7px;font-size:11.5px;font-weight:800;color:#7a4b00;background:#fff0c2;border:1px solid #f0cf6a;border-radius:8px;box-shadow:none;text-align:center}
+.hr{margin:14px 0 0;padding:14px 16px;border:2px solid var(--bd);border-radius:14px;background:var(--soft)}
+.hr b{display:block;font-size:16px;margin-bottom:8px}
+.hr label{display:inline-flex;align-items:center;gap:8px;margin:0 18px 0 0;text-transform:none;letter-spacing:0;font-size:16px;font-weight:600;color:var(--tx);cursor:pointer}
+.hr input[type=radio]{-webkit-appearance:none;appearance:none;width:24px;height:24px;flex:none;padding:0;margin:0;border:2px solid var(--ac);border-radius:50%;background:var(--card);box-shadow:none}
+.hr input[type=radio]:checked{background:radial-gradient(circle,var(--ac) 0 46%,var(--card) 50%)}
+.meses label.ch{display:flex}.meses label.ch>span{flex:1;display:flex;flex-direction:column;justify-content:center}
 </style>
 <script>try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.t='light'}</script>
 </head>
@@ -83,6 +90,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <input id="nombre" maxlength="80" required autocomplete="name">
     <label id="lmes">Mes (puedes elegir más de uno)</label>
     <div id="meses" class="meses" role="group" aria-labelledby="lmes"></div>
+    <div id="hrs" aria-live="polite"></div>
     <p class="cur"><em>Gozo de una buena reputación moral y tengo buenos hábitos. He hecho planes para satisfacer el requisito de horas. (Vea <i>Nuestro Ministerio del Reino</i> de junio de 2013, página 2).</em></p>
     <button id="env" type="submit">Enviar solicitud</button>
     <div id="msg" role="status" aria-live="polite"></div>
@@ -94,25 +102,42 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 const URL_SCRIPT='https://script.google.com/macros/s/AKfycbxKG0CiXUpi4Pf8P-xekS8EcF7y40ox37zahZQQ8MVr_cdHOJ4A9b8j-0TmF_4l9qQZ/exec';
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre','Indefinido'];
 const $=s=>document.querySelector(s);
+let ESP=[];const HS={};
 if(location.search.includes('i=1'))document.body.classList.add('i');
-$('#meses').innerHTML=MESES.map(m=>`<label class="ch${m=='Indefinido'?' w':''}"><input type="checkbox" value="${m}"><span>${m}</span></label>`).join('');
+function dibMeses(){
+  const marc=new Set([...document.querySelectorAll('#meses input:checked')].map(i=>i.value));
+  $('#meses').innerHTML=MESES.map(m=>`<label class="ch${m=='Indefinido'?' w':''}"><input type="checkbox" value="${m}"${marc.has(m)?' checked':''}><span>${m}${ESP.includes(m)?'<span class="tg">15 o 30 h</span>':''}</span></label>`).join('');
+  dibHoras();alto();
+}
+// Campaña especial: en los meses marcados por el Comité se elige entre 15 y 30 horas
+function dibHoras(){
+  const el=elegidos().filter(m=>ESP.includes(m));
+  $('#hrs').innerHTML=el.map(m=>`<div class="hr" role="radiogroup" aria-label="Horas de ${m}"><b>${m}: ¿cuántas horas harás?</b><label><input type="radio" name="h_${m}" value="15"${HS[m]=='15'?' checked':''}>15 horas</label><label><input type="radio" name="h_${m}" value="30"${HS[m]=='30'?' checked':''}>30 horas</label></div>`).join('');
+}
 $('#meses').addEventListener('change',e=>{
   const t=e.target,c=[...document.querySelectorAll('#meses input')];
   if(t.checked)c.forEach(i=>{if(i!==t&&((t.value=='Indefinido')||(i.value=='Indefinido')))i.checked=false});
+  dibHoras();alto();
 });
+$('#hrs').addEventListener('change',e=>{if(e.target.name&&e.target.name.startsWith('h_'))HS[e.target.name.slice(2)]=e.target.value});
 const elegidos=()=>[...document.querySelectorAll('#meses input:checked')].map(i=>i.value).sort((a,b)=>MESES.indexOf(a)-MESES.indexOf(b));
 const alto=()=>{if(parent!==window)parent.postMessage({prec:document.documentElement.scrollHeight},location.origin)};
 addEventListener('load',alto);addEventListener('resize',alto);
+dibMeses();
+fetch(URL_SCRIPT,{method:'POST',body:JSON.stringify({a:'precursorConfig'})}).then(r=>r.json()).then(r=>{if(r&&r.ok&&Array.isArray(r.especiales)){ESP=r.especiales;dibMeses()}}).catch(()=>{});
 function dec(t,c){const m=$('#msg');m.textContent=t;m.className=c||''}
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();
   const nombre=$('#nombre').value.trim(),mes=elegidos().join(', ');
   if(!nombre)return dec('Escribe tu nombre.','e');
   if(!mes)return dec('Elige al menos un mes.','e');
+  const falta=elegidos().find(m=>ESP.includes(m)&&!HS[m]);
+  if(falta)return dec('Elige 15 o 30 horas para '+falta+'.','e');
+  const horas=elegidos().filter(m=>ESP.includes(m)).map(m=>m+'='+HS[m]).join(';');
   const b=$('#env');b.disabled=true;dec('Enviando…');
   try{
-    const r=await fetch(URL_SCRIPT,{method:'POST',body:JSON.stringify({a:'precursor',nombre,mes})}).then(r=>r.json());
-    if(r.ok){dec(r.repetido?'Ya habías enviado esta solicitud. ¡Gracias!':'✓ Solicitud enviada. ¡Gracias!','o');$('#nombre').value='';document.querySelectorAll('#meses input').forEach(i=>i.checked=false)}
+    const r=await fetch(URL_SCRIPT,{method:'POST',body:JSON.stringify({a:'precursor',nombre,mes,horas})}).then(r=>r.json());
+    if(r.ok){dec(r.repetido?'Ya habías enviado esta solicitud. ¡Gracias!':'✓ Solicitud enviada. ¡Gracias!','o');$('#nombre').value='';document.querySelectorAll('#meses input').forEach(i=>i.checked=false);Object.keys(HS).forEach(k=>delete HS[k]);dibHoras()}
     else dec(r.error=='ocupado'?'Hay mucha gente enviando. Intenta de nuevo en unos segundos.':'No se pudo enviar. Revisa los datos e intenta de nuevo.','e');
   }catch(err){dec('No se pudo conectar. Intenta de nuevo.','e')}
   b.disabled=false;alto();
