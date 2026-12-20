@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solicitud de Precursor Auxiliar</title>
-<meta name="theme-color" content="#17583d">
+<meta name="theme-color" content="#0f3b2a">
 <link rel="manifest" href="precursor.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Precursor Aux.">
@@ -19,19 +19,19 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Logo PA de la solicitud para el servicio de precursor auxiliar">
+<meta property="og:image:alt" content="Logo Precursorado Auxiliar de la solicitud para el servicio de precursor auxiliar">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icon-pa.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="pa-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-pa.png">
 <style>
-:root{--bg:#eef4f1;--card:#fff;--tx:#14211b;--mu:#58685f;--bd:#d9e5de;--ac:#17583d;--ac2:#2f9a68;--soft:#e8f3ed;--gold:#f4d03f;--v:#1f7a4e;--e:#b3261e;--sh:0 2px 4px rgba(16,60,40,.05),0 18px 40px -12px rgba(16,60,40,.18)}
-:root[data-t=dark]{--bg:#0c1511;--card:#14201a;--tx:#e8f1ec;--mu:#9db3a7;--bd:#25382e;--ac:#23865a;--ac2:#3bb27d;--soft:#1a2c23;--v:#5fc88a;--e:#ff8f85;--sh:none}
+:root{--bg:#edf4f1;--card:#fff;--tx:#14211b;--mu:#58685f;--bd:#d9e5de;--ac:#17614a;--ac2:#2e9071;--soft:#e6f4ee;--gold:#8fd9b8;--v:#17614a;--e:#b3261e;--sh:0 2px 4px rgba(16,60,40,.05),0 18px 40px -12px rgba(16,60,40,.18)}
+:root[data-t=dark]{--bg:#0c1511;--card:#14201a;--tx:#e8f1ec;--mu:#9db3a7;--bd:#25382e;--ac:#23805f;--ac2:#3fb58f;--soft:#1a2c23;--v:#5fc88a;--e:#ff8f85;--sh:none}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased}
 body.i{background:transparent}
-.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#124632 0%,#1f7a52 55%,#35a974 100%);color:#fff;padding:30px 20px 74px;text-align:center}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f3b2a 0%,#17614a 55%,#2e9071 100%);color:#fff;padding:30px 20px 74px;text-align:center}
 .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
 .hero:before{width:240px;height:240px;right:-70px;top:-90px}
 .hero:after{width:170px;height:170px;left:-60px;bottom:-80px}
@@ -48,34 +48,40 @@ h1:after{content:"";display:block;width:54px;height:5px;border-radius:3px;margin
 label{display:block;margin:20px 0 7px;font-weight:700;font-size:14px;letter-spacing:.3px;text-transform:uppercase;color:var(--ac)}
 :root[data-t=dark] label{color:var(--ac2)}
 input,select{font:inherit;font-size:17px;color:var(--tx);background:var(--bg);width:100%;padding:14px 16px;border:2px solid transparent;border-radius:14px;transition:border-color .15s,background .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
-select{padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%232f9a68' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
-input:focus,select:focus{outline:0;border-color:var(--ac2);background-color:var(--card);box-shadow:0 0 0 4px rgba(47,154,104,.18)}
+select{padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%232e9071' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+input:focus,select:focus{outline:0;border-color:var(--ac2);background-color:var(--card);box-shadow:0 0 0 4px rgba(46,144,113,.18)}
 .meses{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .meses label.ch{margin:0;text-transform:none;letter-spacing:0;font-size:15.5px;font-weight:600;color:var(--tx);position:relative;cursor:pointer}
 .meses label.ch.w{grid-column:1/-1}
 .meses input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
 .meses label.ch span{display:block;text-align:center;padding:11px 6px;border-radius:12px;background:var(--bg);border:2px solid transparent;transition:all .12s}
-.meses input:checked+span{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;box-shadow:0 6px 14px -6px rgba(31,122,82,.6)}
-.meses input:focus-visible+span{outline:3px solid #e0a100;outline-offset:2px}
+.meses input:checked+span{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;box-shadow:0 6px 14px -6px rgba(23,97,74,.6)}
+.meses input:focus-visible+span{outline:3px solid var(--ac2);outline-offset:2px}
 .cur{margin:22px 0 0;padding:14px 16px 14px 18px;border-left:5px solid var(--gold);border-radius:4px 14px 14px 4px;background:var(--soft);font-size:15.5px;color:var(--tx)}
-button{font:inherit;font-size:17px;font-weight:700;width:100%;margin-top:22px;padding:15px 20px;border:0;border-radius:14px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 10px 22px -8px rgba(31,122,82,.6);transition:transform .12s,box-shadow .12s,filter .12s}
+button{font:inherit;font-size:17px;font-weight:700;width:100%;margin-top:22px;padding:15px 20px;border:0;border-radius:14px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 10px 22px -8px rgba(23,97,74,.6);transition:transform .12s,box-shadow .12s,filter .12s}
 button:hover{filter:brightness(1.06)}
 button:active{transform:translateY(1px) scale(.995)}
 button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
 #msg{min-height:1.4em;margin-top:12px;font-weight:700;text-align:center}
 #msg.e{color:var(--e)}
 #msg.o{color:var(--v);background:var(--soft);padding:12px;border-radius:12px}
 .nota{display:flex;gap:12px;align-items:flex-start;margin:22px 0 0;padding:14px 16px;border-radius:14px;border:1px dashed var(--bd);color:var(--mu);font-size:15px}
 .nota svg{flex:none;margin-top:2px;color:var(--ac2)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.meses label.ch span span.tg{display:table;margin:3px auto 0;padding:0 7px;font-size:11.5px;font-weight:800;color:#7a4b00;background:#fff0c2;border:1px solid #f0cf6a;border-radius:8px;box-shadow:none;text-align:center}
+.meses label.ch span span.tg{display:table;margin:3px auto 0;padding:0 7px;font-size:11.5px;font-weight:800;color:#0f3b2a;background:#c9f0de;border:1px solid #8fd9b8;border-radius:8px;box-shadow:none;text-align:center}
 .hr{margin:14px 0 0;padding:14px 16px;border:2px solid var(--bd);border-radius:14px;background:var(--soft)}
 .hr b{display:block;font-size:16px;margin-bottom:8px}
 .hr label{display:inline-flex;align-items:center;gap:8px;margin:0 18px 0 0;text-transform:none;letter-spacing:0;font-size:16px;font-weight:600;color:var(--tx);cursor:pointer}
 .hr input[type=radio]{-webkit-appearance:none;appearance:none;width:24px;height:24px;flex:none;padding:0;margin:0;border:2px solid var(--ac);border-radius:50%;background:var(--card);box-shadow:none}
 .hr input[type=radio]:checked{background:radial-gradient(circle,var(--ac) 0 46%,var(--card) 50%)}
 .meses label.ch{display:flex;height:60px}.meses label.ch>span{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 6px}
+.cmp{margin:18px 0 0;text-align:center}
+.cmp p{margin:0 0 4px;font-size:15px;color:var(--mu)}
+button.sh{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px;background:var(--card);color:var(--ac);border:2px solid var(--ac2);box-shadow:none}
+:root[data-t=dark] button.sh{color:var(--ac2)}
+button.sh:hover{filter:none;background:var(--soft)}
+body.i .cmp{display:none}
 </style>
 <script>try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.t='light'}</script>
 </head>
@@ -97,6 +103,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div id="msg" role="status" aria-live="polite"></div>
   </form>
 </section>
+<div class="cmp"><p>¿Conoces a alguien que quiera enviar su solicitud?</p>
+<button type="button" id="cmp" class="sh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Compartir enlace</span></button></div>
 </main>
 <script>
 const URL_SCRIPT='https://script.google.com/macros/s/AKfycbxKG0CiXUpi4Pf8P-xekS8EcF7y40ox37zahZQQ8MVr_cdHOJ4A9b8j-0TmF_4l9qQZ/exec';
@@ -155,6 +163,12 @@ $('#f').addEventListener('submit',async e=>{
   }catch(err){dec('No se pudo conectar. Intenta de nuevo.','e')}
   b.disabled=false;alto();
 });
+(()=>{const b=document.getElementById('cmp');if(!b)return;const L='https://ministerio-collico.vercel.app/precursor.html',t=b.querySelector('span');
+b.addEventListener('click',async()=>{
+  try{if(navigator.share){await navigator.share({title:'Solicitud para el servicio de precursor auxiliar',text:'Envía tu solicitud de precursorado auxiliar:',url:L});return}}catch(e){if(e&&e.name=='AbortError')return}
+  try{await navigator.clipboard.writeText(L)}catch(e){const i=document.createElement('input');i.value=L;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(_){}i.remove()}
+  t.textContent='✓ Enlace copiado';setTimeout(()=>t.textContent='Compartir enlace',2200);
+});})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
