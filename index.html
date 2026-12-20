@@ -75,7 +75,6 @@ summary{cursor:pointer;font-weight:600;color:var(--az);margin:6px 0}
 .pr{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;padding:10px 4px;border-top:1px solid var(--bd)}
 .pr .pn{flex:1 1 180px;min-width:0}
 .pr .pn b{display:block}.pr .pn small{color:var(--mu)}
-.pr .pn small.hh{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:9px;background:#fff0c2;border:1px solid #f0cf6a;color:#7a4b00;font-weight:700}
 .pr label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;cursor:pointer}
 .dec{display:inline-flex;gap:8px}
 .dec button{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1;background:transparent;border:2px solid var(--bd);color:var(--mu)}
@@ -333,7 +332,7 @@ try{document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-col
     <div class="aut" hidden>
       <div id="pesp" class="box" hidden style="margin:10px 0">
         <h3 style="margin:0 0 6px">Campañas especiales</h3>
-        <p class="mu" style="margin:0 0 10px">Marca los meses en que quien solicite podrá elegir entre <b>15 y 30 horas</b>. En los demás meses no se pregunta.</p>
+        <p class="mu" style="margin:0 0 10px">Marca los meses en que quien solicite podrá elegir entre <b>15 y 30 Hrs</b>. En los demás meses no se pregunta.</p>
         <div id="pespm" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
         <p style="margin:12px 0 0"><button onclick="precEspGuardar(this)">Guardar campañas</button></p>
       </div>
@@ -1493,7 +1492,7 @@ function precDib(){
   if(!PVER){a.innerHTML='';return}
   const L=(PVER=='pend'?pe:hi).slice().sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha)));
   const fe=x=>{const d=new Date(x.fecha);return isNaN(d)?'':d.getDate()+' '+MESES[d.getMonth()].slice(0,3).toLowerCase()+' '+d.getFullYear()};
-  a.innerHTML=(PVER=='hist'?'<p class="mu">Solicitudes aprobadas y archivadas.</p>':'')+(L.length?L.map(x=>`<div class="pr${x.aprobado=='no'?' rech':''}"><span class="pn"><b>${esc(x.nombre)}</b><small>${esc(x.mes)} · recibida ${fe(x)}</small>${x.horas?`<small class="hh">⏱ ${esc(precHoras(x.horas))}</small>`:''}</span>
+  a.innerHTML=(PVER=='hist'?'<p class="mu">Solicitudes aprobadas y archivadas.</p>':'')+(L.length?L.map(x=>`<div class="pr${x.aprobado=='no'?' rech':''}"><span class="pn"><b>${esc(x.nombre)}</b><small>${esc(precMes(x))} · recibida ${fe(x)}</small></span>
     <span class="dec"><button class="ok${x.aprobado=='si'?' on':''}" aria-label="Aprobar" title="Aprobar" aria-pressed="${x.aprobado=='si'}" onclick="precMarcar('${esc(x.id)}','si',this)">✓</button><button class="no${x.aprobado=='no'?' on':''}" aria-label="Rechazar" title="Rechazar" aria-pressed="${x.aprobado=='no'}" onclick="precMarcar('${esc(x.id)}','no',this)">✕</button></span>
     <button class="pel" onclick="precBorrar('${esc(x.id)}')">Quitar</button></div>`).join(''):`<p>${PVER=='pend'?'No hay solicitudes pendientes.':'Aún no hay solicitudes en el historial.'}</p>`);
 }
@@ -1513,8 +1512,11 @@ async function precEspGuardar(b){
   if(r&&r.ok){toast(r.especiales.length?'✓ Campañas: '+r.especiales.join(', '):'✓ Sin campañas especiales');$('#pesp').hidden=true;$('#pb3').classList.remove('on')}
   else toast('No se pudo guardar.',1);
 }
-// "Marzo=30;Abril=15" -> "Marzo 30 h · Abril 15 h" (solo se ve en la pantalla; no va en la imagen de WhatsApp)
-const precHoras=h=>String(h||'').split(';').filter(Boolean).map(p=>{const t=p.split('=');return t[0]+' '+t[1]+' h'}).join(' · ');
+// Mes solicitado con sus horas, p. ej. "Enero (15 Hrs)" o "Febrero, Marzo (30 Hrs)". Solo se usa en pantalla (solicitudes e historial); la imagen de WhatsApp usa x.mes sin horas.
+const precMes=x=>{
+  const hs={};String(x.horas||'').split(';').filter(Boolean).forEach(p=>{const t=p.split('=');hs[t[0]]=t[1]});
+  return String(x.mes).split(',').map(m=>m.trim()).filter(Boolean).map(m=>hs[m]?`${m} (${hs[m]} Hrs)`:m).join(', ');
+};
 function precImg(L){
   const W=720,E=2,FT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',c=$d.createElement('canvas'),x=c.getContext('2d');
   const env=(t,f,w)=>{x.font=f;const o=[];let l='';t.split(' ').forEach(p=>{const q=l?l+' '+p:p;if(x.measureText(q).width>w&&l){o.push(l);l=p}else l=q});if(l)o.push(l);return o};

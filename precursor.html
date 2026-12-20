@@ -104,33 +104,46 @@ const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','
 const $=s=>document.querySelector(s);
 let ESP=[];const HS={};
 if(location.search.includes('i=1'))document.body.classList.add('i');
-function dibMeses(){
-  const marc=new Set([...document.querySelectorAll('#meses input:checked')].map(i=>i.value));
-  $('#meses').innerHTML=MESES.map(m=>`<label class="ch${m=='Indefinido'?' w':''}"><input type="checkbox" value="${m}"${marc.has(m)?' checked':''}><span>${m}${ESP.includes(m)?'<span class="tg">15 o 30 h</span>':''}</span></label>`).join('');
-  dibHoras();alto();
+// Los botones de meses se dibujan una sola vez; al llegar la configuración solo se agregan las etiquetas (sin reemplazar los botones, para no perder toques)
+$('#meses').innerHTML=MESES.map(m=>`<label class="ch${m=='Indefinido'?' w':''}"><input type="checkbox" value="${m}"><span>${m}</span></label>`).join('');
+function pintaTags(){
+  document.querySelectorAll('#meses label.ch').forEach(l=>{
+    const s=l.querySelector('span'),es=ESP.includes(l.querySelector('input').value);let t=s.querySelector('.tg');
+    if(es&&!t){t=document.createElement('span');t.className='tg';t.textContent='15 o 30 Hrs';s.appendChild(t)}
+    else if(!es&&t)t.remove();
+  });
 }
 // Campaña especial: en los meses marcados por el Comité se elige entre 15 y 30 horas
+let HTML_H='';
 function dibHoras(){
   const el=elegidos().filter(m=>ESP.includes(m));
-  $('#hrs').innerHTML=el.map(m=>`<div class="hr" role="radiogroup" aria-label="Horas de ${m}"><b>${m}: ¿cuántas horas harás?</b><label><input type="radio" name="h_${m}" value="15"${HS[m]=='15'?' checked':''}>15 horas</label><label><input type="radio" name="h_${m}" value="30"${HS[m]=='30'?' checked':''}>30 horas</label></div>`).join('');
+  const h=el.map(m=>`<div class="hr" role="radiogroup" aria-label="Horas de ${m}"><b>${m}: ¿cuántas horas harás?</b><label><input type="radio" name="h_${m}" value="15"${HS[m]=='15'?' checked':''}>15 horas</label><label><input type="radio" name="h_${m}" value="30"${HS[m]=='30'?' checked':''}>30 horas</label></div>`).join('');
+  if(h!==HTML_H){HTML_H=h;$('#hrs').innerHTML=h}
 }
 $('#meses').addEventListener('change',e=>{
   const t=e.target,c=[...document.querySelectorAll('#meses input')];
   if(t.checked)c.forEach(i=>{if(i!==t&&((t.value=='Indefinido')||(i.value=='Indefinido')))i.checked=false});
   dibHoras();alto();
 });
-$('#hrs').addEventListener('change',e=>{if(e.target.name&&e.target.name.startsWith('h_'))HS[e.target.name.slice(2)]=e.target.value});
+$('#hrs').addEventListener('change',e=>{if(e.target.name&&e.target.name.startsWith('h_')){HS[e.target.name.slice(2)]=e.target.value;alto()}});
 const elegidos=()=>[...document.querySelectorAll('#meses input:checked')].map(i=>i.value).sort((a,b)=>MESES.indexOf(a)-MESES.indexOf(b));
-const alto=()=>{if(parent!==window)parent.postMessage({prec:document.documentElement.scrollHeight},location.origin)};
+let ultAlto=0,pendAlto=0;
+const alto=()=>{if(pendAlto)return;pendAlto=requestAnimationFrame(()=>{pendAlto=0;const h=document.documentElement.scrollHeight;if(parent!==window&&Math.abs(h-ultAlto)>1){ultAlto=h;parent.postMessage({prec:h},location.origin)}})};
 addEventListener('load',alto);addEventListener('resize',alto);
-dibMeses();
-fetch(URL_SCRIPT,{method:'POST',body:JSON.stringify({a:'precursorConfig'})}).then(r=>r.json()).then(r=>{if(r&&r.ok&&Array.isArray(r.especiales)){ESP=r.especiales;dibMeses()}}).catch(()=>{});
+// Se usa lo último conocido al instante y se actualiza en segundo plano
+try{const c=JSON.parse(localStorage.prec_esp||'[]');if(Array.isArray(c)){ESP=c;pintaTags();dibHoras()}}catch(e){}
+const cfgP=fetch(URL_SCRIPT,{method:'POST',body:JSON.stringify({a:'precursorConfig'})}).then(r=>r.json()).then(r=>{
+  if(r&&r.ok&&Array.isArray(r.especiales)){ESP=r.especiales;try{localStorage.prec_esp=JSON.stringify(ESP)}catch(e){}pintaTags();dibHoras();alto()}
+}).catch(()=>{});
 function dec(t,c){const m=$('#msg');m.textContent=t;m.className=c||''}
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();
+  // si la configuración de campañas aún no llegó, se espera un momento para no dejar pasar un mes especial sin horas
+  await Promise.race([cfgP,new Promise(z=>setTimeout(z,4000))]);
   const nombre=$('#nombre').value.trim(),mes=elegidos().join(', ');
   if(!nombre)return dec('Escribe tu nombre.','e');
   if(!mes)return dec('Elige al menos un mes.','e');
+  elegidos().filter(m=>ESP.includes(m)).forEach(m=>{const c=document.querySelector(`input[name="h_${m}"]:checked`);if(c)HS[m]=c.value});
   const falta=elegidos().find(m=>ESP.includes(m)&&!HS[m]);
   if(falta)return dec('Elige 15 o 30 horas para '+falta+'.','e');
   const horas=elegidos().filter(m=>ESP.includes(m)).map(m=>m+'='+HS[m]).join(';');
